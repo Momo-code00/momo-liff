@@ -107,8 +107,8 @@ function shareBtn(box,r){try{if(!(window.liff&&liff.isApiAvailable&&liff.isApiAv
   var b=document.createElement('button');b.className='mbtn';b.style.background='#06C755';b.innerHTML='<b>📤 Share to group</b><small>Send the selected items to a LINE group</small>';
   var w=document.createElement('div');w.className='shwarn';w.textContent='⚠️ Please include the project team group';
   b.onclick=function(){var M=[],pick={};[].forEach.call(ck.querySelectorAll('input[data-k]'),function(c){var k=c.getAttribute('data-k');pick[k]=c.checked;if(!c.checked)return;if(k==='card')M.push(cardMsg(r.text));else if(k==='msg')M.push({type:'text',text:String(r.msg).slice(0,4900)});else M.push({type:'text',text:String(r.text).slice(0,4900)})});
-    try{localStorage.setItem('momo_shopt',JSON.stringify(pick))}catch(e){}
     if(!M.length){b.querySelector('small').textContent='⚠️ เลือกอย่างน้อย 1 อย่าง';return}
+    try{localStorage.setItem('momo_shopt',JSON.stringify(pick))}catch(e){}
     liff.shareTargetPicker(M,{isMultiple:true}).then(function(res){if(res&&res.status==='success'){b.querySelector('small').textContent='✅ Shared';w.style.display='none';dupPost({api:'drshare',url:r.url}).catch(function(){})}}).catch(function(e){b.querySelector('small').textContent='⚠️ '+((e&&e.message)||'Could not share')})};
   box.appendChild(ck);box.appendChild(b);box.appendChild(w)}
 function postCard(t){if(!inClient())return;liff.sendMessages([cardMsg(t)]).catch(function(){liff.sendMessages([{type:'text',text:t}]).catch(function(){})})}
