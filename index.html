@@ -670,8 +670,10 @@ function dcFields(body){var r=DC;body.innerHTML='';DWM={};var info=document.crea
       var lw=null;d.wm.items.forEach(function(it){var t=it.k[0];if(t!==lw){lw=t;var h=document.createElement('div');h.className='fh';h.style.margin='8px 0 2px';h.textContent=t==='W'?'Weekly':'Monthly';det.appendChild(h)}
         DWM[it.k]=it.v;segRow(det,it.k,it.due?'Due '+thd(it.due):'','D:'+it.k,it.v,false,it.over?' <small style="color:#C62828">· overdue</small>':'')});
       var f=document.createElement('div');f.className='fh';f.style.marginTop='6px';f.textContent='Open = NO, or blank and past due · saved to the Documents sheet';det.appendChild(f);return}
-    if(d.src)segRow(card,d.k,'→ saved to the Documents sheet','D:'+d.dk,d.v,false);else segRow(card,d.k,d.ro?'(formula)':'',d.k,d.v,d.ro)});fcheck()}
-function dcChanges(){if(!DC)return{};var ch={};var o=$('d_owner');if(o&&(o.value||'').trim()!==(DC.owner||''))ch._owner=(o.value||'').trim();
+    if(d.src)segRow(card,d.k,'→ saved to the Documents sheet','D:'+d.dk,d.v,false);else segRow(card,d.k,d.ro?'(formula)':'',d.k,d.v,d.ro)});
+  /* v199: 📝 หมายเหตุ → คอลัมน์ "หมายเหตุ" ท้ายชีต Permit Docs */if(DC.note!==null&&DC.note!==undefined){var nw=document.createElement('div');nw.className='fld';nw.innerHTML='<div class="fl">📝 หมายเหตุ <span class="sm2">· คอลัมน์ "หมายเหตุ" ท้ายชีต</span></div><textarea id="d_note" rows="3" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border:1px solid #DDE1E6;border-radius:8px" placeholder="เช่น ยื่นแล้วรอผล / รอเอกสารจากลูกค้า">'+hesc(DC.note||'')+'</textarea>';body.appendChild(nw);$('d_note').oninput=fcheck}
+  else{var nh=document.createElement('div');nh.className='fh';nh.style.margin='10px 0';nh.textContent='📝 หมายเหตุ: ยังไม่มีคอลัมน์ "หมายเหตุ" ในชีต '+(DC.sheet||'');body.appendChild(nh)}fcheck()}
+function dcChanges(){if(!DC)return{};var ch={};var o=$('d_owner');if(o&&(o.value||'').trim()!==(DC.owner||''))ch._owner=(o.value||'').trim();var nt=$('d_note');if(nt&&(nt.value||'').trim()!==String(DC.note||'').trim())ch._note=(nt.value||'').trim();
   DC.docs.forEach(function(d){if(d.wm){d.wm.items.forEach(function(it){var k='D:'+it.k;if(DSEL[k]!==undefined&&DSEL[k]!==(it.v||''))ch[k]=DSEL[k]});return}var k=d.src?'D:'+d.dk:d.k;if(!d.ro&&DSEL[k]!==undefined&&DSEL[k]!==(d.v||''))ch[k]=DSEL[k]});return ch}
 
 var MS=null;
