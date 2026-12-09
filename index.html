@@ -692,9 +692,9 @@ function ssImg(c,sec){var k=sec.img;SS.f.im=SS.f.im||{};var A=SS.f.im[k];if(!Arr
   c.appendChild(omEl('div','font-size:12px;color:#8A8F98;margin:8px 0 2px',k==='lay'?'ขนาดระบบ จำนวนแผง และพื้นที่ ดึงจากหมวด 3 อัตโนมัติ · ค่าประหยัด / คืนทุน / CO₂ คำนวณให้ในรายงาน':'แผง / ขนาดระบบ / หม้อแปลง / MDB / แรงดัน ดึงจากแบบสำรวจอัตโนมัติ'))}
 function ssGo(mode){if(!SS||SSUP)return;var b=mode==='save'?$('drsave'):mode==='preview'?$('hoprev'):$('send'),old=b.textContent;b.disabled=true;b.textContent=mode==='save'?'Saving…':mode==='preview'?'Creating preview…':'Creating PDF…';
   var back=function(t){b.disabled=false;b.textContent=old;fcheck();$('title').textContent=t};
-  dupPost({api:'sssave',project:SS.project,f:SS.f,mode:mode}).then(function(r){if(!r||r.error){back('⚠️ '+(r?r.error:'Failed. Please try again.'));return}
-    if(mode==='save'){SS.isNew=false;back('✅ Saved '+(r.when||''));return}
-    if(mode==='preview'){back('👁 Preview ready'+(r.pages?' · '+r.pages+' pages':''));try{drOpen(r.url)}catch(e){}return}
+  dupPost({api:'sssave',project:SS.project,f:SS.f,mode:mode,rev:SS.rev}).then(function(r){if(!r||r.error){back('⚠️ '+(r?r.error:'Failed. Please try again.'));return}if(r.rev!==undefined)SS.rev=r.rev;var mg=r.merged?' · รวมข้อมูลใหม่จากแชต/ทีมแล้ว':'';/* v208: กันบันทึกทับ (rev) */
+    if(mode==='save'){SS.isNew=false;back('✅ Saved '+(r.when||'')+mg);if(r.merged)ssLoad(SS.project);return}
+    if(mode==='preview'){back('👁 Preview ready'+(r.pages?' · '+r.pages+' pages':'')+mg);try{drOpen(r.url)}catch(e){}return}
     back('✅ PDF ready'+(r.pages?' · '+r.pages+' pages':''));SS.isNew=false;SS.saved={at:'',pdf:r.url,docx:r.docx||'',view:r.view||''};var o=$('ssdone');if(o)o.remove();var w=omEl('div','margin:8px 0');w.id='ssdone';
     var a=omEl('button','margin:0 0 6px;width:100%;background:#0D47A1;color:#fff','📄 Open PDF');a.type='button';a.onclick=function(){drOpen(r.url)};w.appendChild(a);
     if(r.docx){var wd=omEl('button','margin:0 0 6px;width:100%;background:#1565C0;color:#fff','📝 Open Word (editable)');wd.type='button';wd.onclick=function(){drOpen(r.docx)};w.appendChild(wd)}
