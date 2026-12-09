@@ -629,7 +629,10 @@ function ssForm(){var box=$('list');box.innerHTML='';var w=omEl('div','');w.clas
     if((r.list||[]).length){var q=omEl('div','font-size:12px;color:#555;margin-top:8px;line-height:1.8','งานสำรวจล่าสุด: ');r.list.slice(0,8).forEach(function(x){var a=omEl('a','margin-right:10px;cursor:pointer;color:#00695C;text-decoration:underline',hesc(x));a.onclick=function(){inp.value=x;ssLoad(x)};q.appendChild(a)});w.appendChild(q)}
     if(P.pj){var pj=P.pj;P.pj='';inp.value=pj;ssLoad(pj)}}).catch(function(){body.innerHTML='<div class="msg">Could not load. Please try again.</div>'})}
 function ssLoad(n){var body=$('ssbody');body.innerHTML='<div class="msg">Loading…</div>';SS=null;fcheck();
-  dupPost({api:'sso',project:n}).then(function(r){if(!r||r.error){body.innerHTML='<div class="msg">'+hesc(r?r.error:'Could not load.')+'</div>';return}SS=r;SS.th=SS.th||{};SS.f.g=SS.f.g||{};ssDraw();fcheck()}).catch(function(){body.innerHTML='<div class="msg">Could not load. Please try again.</div>'})}
+  dupPost({api:'sso',project:n}).then(function(r){if(!r||r.error){body.innerHTML='<div class="msg">'+hesc(r?r.error:'Could not load.')+'</div>';return}SS=r;SS.th=SS.th||{};SS.f.g=SS.f.g||{};ssDraw();fcheck();if(P.crop){var cj=P.crop;P.crop='';ssCropGo(cj)}}).catch(function(){body.innerHTML='<div class="msg">Could not load. Please try again.</div>'})}
+/* v207: ✂️ ปรับรูปจากการ์ดในแชต (&crop=ข้อ / c = หน้าปก) → จัดกรอบ 4:3 แล้วบันทึกอัตโนมัติ */
+function ssCropGo(cj){var o;if(cj==='c'){o={t:'หน้าปก'};Object.defineProperty(o,'id',{get:function(){return SS.f.im.cover},set:function(x){SS.f.im.cover=x}})}else o=(SS.f.ph||[])[+cj];if(!o||!o.id)return;var b=document.querySelector('#ssbody');if(b&&o!==SS.f.im){try{b.scrollIntoView()}catch(e){}}
+  ssRecrop(o,function(){ssDraw();fcheck();ssGo('save')})}
 function ssDraw(){var body=$('ssbody'),sv=SS.saved;body.innerHTML='';
   body.appendChild(omEl('div','font-size:12px;color:#8A8F98;margin:0 0 6px','📋 Site Survey · '+hesc(SS.project)+(SS.isNew?' · แบบสำรวจใหม่':'')+(sv&&sv.at?' · บันทึกล่าสุด '+hesc(sv.at):'')+' · ยังไม่เปิดให้ทีม'));
   if(sv&&sv.pdf)apShare(body,'Share latest files',[{label:'📋 Site Survey',url:sv.pdf,docx:sv.docx,view:sv.view,text:'📋 Site Survey · '+SS.project+'\nPDF: '+sv.pdf+(sv.docx?'\nWord: '+sv.docx:'')}]);
