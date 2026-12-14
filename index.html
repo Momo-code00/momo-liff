@@ -489,6 +489,7 @@ function wrOpen(i){if(WRI===i&&$('wred'))return;if(WRCH&&!confirm('You have unsa
   h+=wrCard(9,'<div id="wrl9"></div>','เขียนเป็นข้อ ๆ — กด ➕ เพื่อเพิ่มข้อ');
   h+='</div><div class="f"><button type="button" id="wrec">Close</button><button type="button" id="wrep">👁️ Preview</button>'+(r.canEdit?'<button type="button" class="sv" id="wres">💾 Save</button>':'')+'</div>';
   o.innerHTML=h;document.body.appendChild(o);
+  var cs0=o.querySelector('.wrc[data-k="5"]'),dc0=o.querySelector('.b .wrc'),lc0=o.querySelector('.wrc[data-k="lv"]');if(cs0&&dc0){dc0.after(cs0);if(lc0)cs0.after(lc0)}/* v233: สถานะ/ลา ไว้ใต้วันที่ */
   wrLdraw('wrl4',wrLst(w[4]),WRPH_W);wrLdraw('wrl9',wrLst(w[9]),WRPH_P);
   $('wrxb').onclick=function(){var c=$('wrxc');c.style.display=c.style.display==='none'?'':'none'};
   [].forEach.call(o.querySelectorAll('input,textarea,select'),function(e){e.oninput=e.onchange=function(){WRCH=true}});
