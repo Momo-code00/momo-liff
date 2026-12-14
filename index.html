@@ -442,7 +442,7 @@ function wrLdraw(id,items,ph){var h='';items.forEach(function(x,i){h+='<div clas
 function wrForm(){
   if(P.r){wrRoster();return}
   $('mode').textContent='Daily Work Report';$('title').textContent='📝 Daily Work Report';
-  $('send').style.display='';$('send').disabled=true;$('send').textContent='💾 Save';$('send').onclick=function(){alert('Tap a day first')};$('cancel').textContent='Close';$('cancel').onclick=closeWin;
+  $('send').style.display='';$('send').disabled=true;$('send').textContent='💾 Save';$('send').onclick=function(){alert('Tap a day first')};$('cancel').textContent='Close';$('cancel').onclick=closeWin;$('cancel').style.cssText='flex:1;background:#EEF0F3;color:#333';/* v237 */
   if(!$('wrprev')){var pb=document.createElement('button');pb.id='wrprev';pb.textContent='👁️ Preview';pb.onclick=wrPrev;$('send').parentNode.insertBefore(pb,$('send'))}
   if(!$('wrcss')){var st=document.createElement('div');st.id='wrcss';st.innerHTML=WRCSS;document.body.appendChild(st)}
   wrLoad('','')}
