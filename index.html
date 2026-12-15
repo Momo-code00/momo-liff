@@ -467,6 +467,7 @@ function wrDraw(){var r=WR,box=$('list'),ms=r.months.slice();if(ms.indexOf(r.ym)
   [].forEach.call(box.querySelectorAll('.wrd'),function(e){e.onclick=function(){wrOpen(+e.getAttribute('data-i'))}});
   $('send').disabled=true;$('send').textContent='💾 Save';
   if(WRGO){var gi=+WRGO.slice(8)-1;WRGO='';if(r.rows[gi]){var jj=WRGC;WRGC=undefined;wrOpen(gi,jj);return}}
+  if(P.all&&!WRDD){WRDD=1;var dd0=P.dd||r.today,ov=document.createElement('div');ov.className='wrv';ov.id='wrvv';document.body.appendChild(ov);dupPost({api:'dwo',ym:dd0.slice(0,7),who:'*',date:dd0}).then(function(r2){if(!r2||r2.error){ov.remove();return}wrPvAll(ov,r2)}).catch(function(){ov.remove()});return}/* v239: การ์ดทีม → See everyone */
   if(P.dd&&!WRDD){WRDD=1;var mm=P.dd.slice(0,7);if(mm!==r.ym){wrLoad(mm,r.me||'');return}var di=+P.dd.slice(8)-1;if(r.rows[di]){wrOpen(di);return}}/* v343: ลิงก์จากการ์ดเตือน → เปิดวันที่ยังไม่ได้เขียน */
   var td=box.querySelector('.td');if(td&&WRI<0&&r.ym===r.cur)td.scrollIntoView({block:'center'})}
 function wrCard(k,inner,hint){var t=WRH[k];return '<div class="wrc" data-k="'+k+'"><h4>'+t[0]+'<small>'+t[1]+' · '+t[2]+'</small></h4>'+(hint?'<div class="hint">'+hint+'</div>':'')+inner+'</div>'}
