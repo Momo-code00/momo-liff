@@ -553,18 +553,21 @@ function wrRange(){var r=WR,td=r.today,d=new Date(td+'T00:00:00Z');
   o.innerHTML='<div class="h">👁 Report preview<br><small style="font-weight:400">ดูรายงานของทุกคนตามช่วงเวลา · View only (ไม่สร้างไฟล์ / no file is created)</small></div><div class="b">'
    +'<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px">'+qb('w','This week')+qb('h1','1–15')+qb('h2','16–end')+qb('m','This month')+qb('l','Last month')+'</div>'
    +'<div class="wred" style="border-color:#CFD4DA"><label>From <input type="date" id="wrg1"></label><label>To <input type="date" id="wrg2"></label><label>Person<select id="wrg3"><option value="">👥 Everyone ('+r.roster.length+' people)</option>'+r.roster.map(function(x){return '<option value="'+hesc(x.th)+'">'+hesc(x.no+'. '+(x.nick||x.th))+'</option>'}).join('')+'</select></label></div>'
-   +'<div id="wrgs" style="margin:10px 0"></div></div><div class="f"><button id="wrgc">Close</button></div>';
-  document.body.appendChild(o);$('wrg1').value=Q.m[0];$('wrg2').value=Q.m[1];
+   +(r.isAp?'<div style="display:flex;gap:6px;margin:6px 0 0"><button class="wrq2" id="wrvc" style="flex:1;padding:9px;border-radius:8px;font-size:14px;border:1px solid #C5CAE9">📊 Summary / สรุป</button><button class="wrq2" id="wrvp" style="flex:1;padding:9px;border-radius:8px;font-size:14px;border:1px solid #C5CAE9">📄 PDF-style / แบบ PDF</button></div>':'')+'<div id="wrgs" style="margin:10px 0"></div></div><div class="f"><button id="wrgc">Close</button></div>';
+  window.WRM='c';document.body.appendChild(o);$('wrg1').value=Q.m[0];$('wrg2').value=Q.m[1];
   function load(){var a=$('wrg1').value,b=$('wrg2').value,box=$('wrgs');if(!a||!b||a>b){box.innerHTML='<div class="msg">เลือกช่วงวันที่ให้ถูกต้อง / Choose a valid date range</div>';return}
     box.innerHTML='<div class="msg">กำลังโหลด… / Loading…</div>';
-    dupPost({api:'dwrng',from:a,to:b,who:$('wrg3').value}).then(function(x){if(!$('wrgs'))return;if(!x||x.error){box.innerHTML='<div class="msg">'+hesc(x?x.error:'Could not load')+'</div>';return}(r.isAp?wrRgDraw:wrRgDraw2)(box,x,!$('wrg3').value)}).catch(function(){if($('wrgs'))$('wrgs').innerHTML='<div class="msg">Connection failed</div>'})}
+    dupPost({api:'dwrng',from:a,to:b,who:$('wrg3').value}).then(function(x){if(!$('wrgs'))return;if(!x||x.error){box.innerHTML='<div class="msg">'+hesc(x?x.error:'Could not load')+'</div>';return}(r.isAp&&window.WRM!=='p'?wrRgDraw:wrRgDraw2)(box,x,!$('wrg3').value)}).catch(function(){if($('wrgs'))$('wrgs').innerHTML='<div class="msg">Connection failed</div>'})}
   [].forEach.call(o.querySelectorAll('.wrq2'),function(b){b.onclick=function(){var q=Q[b.getAttribute('data-q')];$('wrg1').value=q[0];$('wrg2').value=q[1];load()}});
-  $('wrg1').onchange=$('wrg2').onchange=$('wrg3').onchange=load;$('wrgc').onclick=function(){o.remove()};load()}
+  $('wrg1').onchange=$('wrg2').onchange=$('wrg3').onchange=load;$('wrgc').onclick=function(){o.remove()};
+  function sv(){if($('wrvc')){$('wrvc').style.background=window.WRM==='p'?'#E8EAF6':'#283593';$('wrvc').style.color=window.WRM==='p'?'#283593':'#fff';$('wrvp').style.background=window.WRM==='p'?'#283593':'#E8EAF6';$('wrvp').style.color=window.WRM==='p'?'#fff':'#283593'}}
+  if($('wrvc')){$('wrvc').onclick=function(){window.WRM='c';sv();load()};$('wrvp').onclick=function(){window.WRM='p';sv();load()};sv()}
+  load()}
 function wrRgDraw(box,x,all){var P=x.people,from=x.from,to=x.to,td=x.today,last=to<td?to:td,ds=[],dd;
   function ad(s,n){var y=new Date(s+'T00:00:00Z');y.setUTCDate(y.getUTCDate()+n);return y.toISOString().slice(0,10)}
   for(dd=from;dd<=to;dd=ad(dd,1)){var any=P.some(function(p){return p.rows[dd]});if(!wrWe(dd)||any)ds.push(dd)}
   function iss(v){v=(v||'').trim();return v&&v!=='-'}
-  var st=P.map(function(p){var s={p:p,rep:0,lv:0,dl:0,is:0,hi:0,ms:0};ds.forEach(function(d){var w=p.rows[d];if(w){s.rep++;if(w[3]==='ลา / หยุด')s.lv++;if(w[3]==='ล่าช้า')s.dl++;if(iss(w[4]))s.is++;if(w[5]==='สูง')s.hi++}else if(d<=last&&!wrWe(d))s.ms++});return s});
+  var st=P.map(function(p){var s={p:p,rep:0,lv:0,dl:0,is:0,hi:0,ms:0};ds.forEach(function(d){var w=p.rows[d];if(w){s.rep++;if(w[3]==='ลา / หยุด'&&!/^วันหยุด/.test(w[2]||''))s.lv++;if(w[3]==='ล่าช้า')s.dl++;if(iss(w[4]))s.is++;if(w[5]==='สูง')s.hi++}else if(d<=last&&!wrWe(d))s.ms++});return s});
   var h='<div style="font-size:13px;color:#555;margin:0 2px 8px">'+wrFd(from)+' – '+wrFd(to)+' · '+(all?P.length+' people':hesc(P[0].nick||P[0].th))+'</div>';
   var th='padding:6px 8px;background:#1F3864;color:#fff;font-size:12px;white-space:nowrap',td0='padding:6px 8px;border-bottom:1px solid #E3E7EE;font-size:14px;text-align:center';
   if(all){h+='<h4 style="margin:10px 2px 6px">📊 สรุปรายบุคคล / Summary by person</h4><div style="overflow:auto"><table style="border-collapse:collapse;width:100%;background:#fff"><tr><th style="'+th+';text-align:left">Name</th><th style="'+th+'">Reported<br>รายงาน</th><th style="'+th+'">Leave<br>ลา</th><th style="'+th+'">Delayed<br>ล่าช้า</th><th style="'+th+'">Issues<br>ปัญหา</th><th style="'+th+'">High<br>สูง</th><th style="'+th+'">Missing<br>ยังไม่ส่ง</th></tr>'
@@ -588,7 +591,7 @@ function wrRgDraw2(box,x,all){var P=x.people,from=x.from,to=x.to,td=x.today,last
   for(dd=from;dd<=last;dd=ad(dd,1))alld.push(dd);
   function iss(v){v=(v||'').trim();return v&&v!=='-'}
   var rng=fd(from)+' - '+fd(to);
-  var st=P.map(function(p){var s={p:p,rep:0,lv:0,dl:0,is:0,hi:0,md:0,ms:0,ds:[]};alld.forEach(function(d){var w=p.rows[d];if(w){s.ds.push(d);s.rep++;if(w[3]==='ลา / หยุด')s.lv++;if(w[3]==='ล่าช้า')s.dl++;if(iss(w[4]))s.is++;if(w[5]==='สูง')s.hi++;if(w[5]==='กลาง')s.md++}else if(!wrWe(d))s.ms++});return s});
+  var st=P.map(function(p){var s={p:p,rep:0,lv:0,dl:0,is:0,hi:0,md:0,ms:0,ds:[]};alld.forEach(function(d){var w=p.rows[d];if(w){s.ds.push(d);s.rep++;if(w[3]==='ลา / หยุด'&&!/^วันหยุด/.test(w[2]||''))s.lv++;if(w[3]==='ล่าช้า')s.dl++;if(iss(w[4]))s.is++;if(w[5]==='สูง')s.hi++;if(w[5]==='กลาง')s.md++}else if(!wrWe(d))s.ms++});return s});
   var T1='<div style="font-size:18px;font-weight:700;color:'+BL+';margin:16px 2px 4px">',
       th='padding:7px 8px;background:'+BL+';color:#fff;font-size:13px;font-weight:700;text-align:center;border:1px solid '+BL+';white-space:nowrap',
       tc='padding:6px 8px;border:1px solid #D5DBE5;font-size:14px;',
