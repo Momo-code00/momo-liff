@@ -447,7 +447,7 @@ function wrSdraw(groups,sites){var h='';
   h+='<button type="button" class="wradd" style="margin-top:10px">➕ เพิ่มโครงการ / Add project</button>';
   var c=$('wrsg');c.innerHTML=h;
   [].forEach.call(c.querySelectorAll('.wrg'),function(b,i){var s=b.querySelector('.wrsel'),t=b.querySelector('.wrsot');s.onchange=function(){t.style.display=s.value==='__o'?'':'none';WRCH=true};t.oninput=b.querySelector('.wrsdt').oninput=function(){WRCH=true};
-    [].forEach.call(b.querySelectorAll('.wrty'),function(x){x.onclick=function(){var v=wrSget(),k=x.getAttribute('data-ty');if(v[i].ty!==k){v[i].ty=k;v[i].sel='';v[i].ot='';wrSdraw(v,sites);WRCH=true}}})});
+    [].forEach.call(b.querySelectorAll('.wrty'),function(x){x.onclick=function(){var v=wrSget(),k=x.getAttribute('data-ty');if(v[i].sel||v[i].ot.replace(/\s+/g,'')){v.splice(i+1,0,{sel:'',ot:'',det:'',ty:k});wrSdraw(v,sites);var nb=$('wrsg').querySelectorAll('.wrg')[i+1];if(nb)nb.scrollIntoView({block:'center',behavior:'smooth'})}else{v[i].ty=k;wrSdraw(v,sites)}WRCH=true}})});
   [].forEach.call(c.querySelectorAll('.wrx2'),function(b,i){b.onclick=function(){var v=wrSget();v.splice(i,1);wrSdraw(v.length?v:[{sel:'',ot:'',det:'',ty:'so'}],sites);WRCH=true}});
   c.querySelector('.wradd').onclick=function(){var v=wrSget();v.push({sel:'',ot:'',det:'',ty:'so'});wrSdraw(v,sites);WRCH=true}}
 function wrGsplit(t,defs,al){var s=String(t||''),e=function(){return defs.map(function(){return ''})};if(!s.trim()||/^\s*[-–]\s*$/.test(s))return [e()];var g=s.split(/\n\s*\n/).filter(function(x){return x.trim()});return g.length?g.map(function(x){return wrSub(x,defs,al)}):[e()]}
