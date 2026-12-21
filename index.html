@@ -574,7 +574,7 @@ function wrRange(){var r=WR,td=r.today,d=new Date(td+'T00:00:00Z');
   load()}
 function wrRgDraw(box,x,all){var P=x.people,from=x.from,to=x.to,td=x.today,last=to<td?to:td,ds=[],dd;
   function ad(s,n){var y=new Date(s+'T00:00:00Z');y.setUTCDate(y.getUTCDate()+n);return y.toISOString().slice(0,10)}
-  for(dd=from;dd<=to;dd=ad(dd,1)){var any=P.some(function(p){return p.rows[dd]});if(!wrWe(dd)||any)ds.push(dd)}
+  for(dd=from;dd<=to;dd=ad(dd,1)){ds.push(dd)}  /* v250: แสดงเสาร์-อาทิตย์ด้วยเสมอ */
   function iss(v){v=(v||'').trim();return v&&v!=='-'}
   var st=P.map(function(p){var s={p:p,rep:0,lv:0,dl:0,is:0,hi:0,ms:0};ds.forEach(function(d){var w=p.rows[d];if(w){s.rep++;if(w[3]==='ลา / หยุด'&&!/^วันหยุด/.test(w[2]||''))s.lv++;if(w[3]==='ล่าช้า')s.dl++;if(iss(w[4]))s.is++;if(w[5]==='สูง')s.hi++}else if(d<=last&&!wrWe(d))s.ms++});return s});
   var h='<div style="font-size:13px;color:#555;margin:0 2px 8px">'+wrFd(from)+' – '+wrFd(to)+' · '+(all?P.length+' people':hesc(P[0].nick||P[0].th))+'</div>';
