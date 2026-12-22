@@ -466,10 +466,10 @@ function wrLcmp(id){var a=[];[].forEach.call($(id).querySelectorAll('textarea'),
 function wrSubN(x,t){var ex=1;return x.split('\n').map(function(ln,k){if(!k)return ln;var m=ln.match(/^\s*(?:\d+\.)?(\d+)[.)]?\s+(\S[\s\S]*)$/);if(m&&+m[1]===ex){ex++;return t+'.'+m[1]+' '+m[2]}return ln}).join('\n')}
 function wrLvals(id){return [].map.call($(id).querySelectorAll('textarea'),function(e){return e.value})}
 function wrLdraw(id,items,ph){var h='';items.forEach(function(x,i){h+='<div class="wrn"><b>'+(i+1)+'.</b><textarea rows="2" placeholder="'+hesc(ph[i]?'ตัวอย่าง: '+ph[i].replace(/^\d+\.\s*/,''):'')+'">'+hesc(x)+'</textarea><button type="button" class="wrx2">✕</button></div>'});
-  h+='<button type="button" class="wradd">➕ เพิ่มข้อ / Add</button>';$(id).innerHTML=h;
+  h+='<div class="hint">ข้อย่อย: พิมพ์ 1, 2, 3 ในบรรทัดถัดไป → ระบบเปลี่ยนเป็น 1.1, 1.2, 1.3 (ตามเลขข้อ) ให้อัตโนมัติ</div><button type="button" class="wradd">➕ เพิ่มข้อ / Add</button>';$(id).innerHTML=h;
   [].forEach.call($(id).querySelectorAll('.wrx2'),function(b,i){b.onclick=function(){var cur=wrLvals(id);cur.splice(i,1);if(!cur.length)cur=[''];wrLdraw(id,cur,ph);WRCH=true}});
   $(id).querySelector('.wradd').onclick=function(){var cur=wrLvals(id);cur.push('');wrLdraw(id,cur,ph);WRCH=true;var t=$(id).querySelectorAll('textarea');t[t.length-1].focus()};
-  [].forEach.call($(id).querySelectorAll('textarea'),function(e){e.oninput=function(){WRCH=true}})}
+  [].forEach.call($(id).querySelectorAll('textarea'),function(e,i){e.oninput=function(){WRCH=true};e.onblur=function(){var v=wrSubN(e.value,i+1);if(v!==e.value){e.value=v;WRCH=true}}})}
 function wrForm(){
   if(P.r){wrRoster();return}
   $('mode').textContent='Daily Work Report';$('title').textContent='📝 Daily Work Report';
