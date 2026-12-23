@@ -92,7 +92,7 @@ function toolbar(){setBar('<button onclick="show(CUR-1)">◀</button><span id="p
 /* ---------- โหลดแบบฟอร์มต้นฉบับ (PDF) แล้ววาดเป็นพื้นหลัง ---------- */
 function loadTpl(k){if(TPL[k])return Promise.resolve();return post({api:'peatpl',mode:'get',k:k}).then(function(r){if(!r||r.error)throw new Error(r?r.error:'load');TPL[k]=unb64(r.b64)})}
 var CURSC=2,RZT=0,RBUSY=false;/* ความคมชัด: สเกลพื้นหลังตามการซูม × ความละเอียดจอ (สูงสุด 3.5 กันหน่วยความจำเต็มบนมือถือ) */
-function wantSC(){return Math.max(2,Math.min(3.5,Z*(window.devicePixelRatio||1)))}
+function wantSC(){return Math.max(2,Math.min(4.3,Z*(window.devicePixelRatio||1)))}
 function SC(){CURSC=wantSC();return CURSC}
 /* ความคมชัดสูงเฉพาะหน้าที่กำลังดู: วาดนอกจอแล้วค่อยสลับ (ไม่กะพริบ) · หน้าอื่นกลับไปสเกล 2 ประหยัดหน่วยความจำมือถือ */
 var DOCS=null,RERR='',HI=[],RQ=Promise.resolve(),HT=0;
