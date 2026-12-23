@@ -141,5 +141,6 @@ function openPj(){PJ=$('pj').value;if(!PJ)return;msg('Loading…');post({api:'pe
 function start2(){setBar();msg('Loading…');post({api:'peao'}).then(function(r){if(!r||r.error){msg(esc(r?r.error:'Could not load.'));return}DATA=r;AP=!!r.isAp;
   if(!r.tpl.C||!r.tpl.D){if(AP)uploadScreen(r.tpl);else msg('The original forms are not ready yet. Please ask the approver.');return}pickScreen();if(PJ&&r.projects.indexOf(PJ)>=0)openPj()}).catch(function(){msg('Could not load. Please close and open again.')})}
 (function(){var m=/at=([^&]+)/.exec(location.hash);if(m)AT=decodeURIComponent(m[1]);var m2=/ts=([^&]+)/.exec(location.hash),m3=/sg=([^&]+)/.exec(location.hash),m4=/pj=([^&]+)/.exec(location.hash);if(m2)TS=m2[1];if(m3)SG=m3[1];if(m4)PJ=decodeURIComponent(m4[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}
+  /* รีเฟรชแล้วกลับหน้าเลือกโครงการ: จำ token ไว้ในแท็บนี้ (sessionStorage) */if(AT){try{sessionStorage.setItem('peaS',JSON.stringify([AT,TS,SG]))}catch(e){}}else{try{var ss=JSON.parse(sessionStorage.getItem('peaS')||'null');if(ss){AT=ss[0];TS=ss[1]||'';SG=ss[2]||''}}catch(e){}}
   if(!AT){msg('Please open this page from the LINE app (Momo ▸ Add a new entry ▸ More ▼ ▸ PEA/MEA Forms).');return}start2()})();
 </script></body></html>
