@@ -97,10 +97,11 @@ function SC(){CURSC=wantSC();return CURSC}
 /* ความคมชัดสูงเฉพาะหน้าที่กำลังดู: วาดนอกจอแล้วค่อยสลับ (ไม่กะพริบ) · หน้าอื่นกลับไปสเกล 2 ประหยัดหน่วยความจำมือถือ */
 var DOCS=null,RERR='',HI=[],RQ=Promise.resolve(),HT=0;
 function NS(i){var e=$('pg'+i),w=e?e.getBoundingClientRect().width:0;return w&&SPEC[i]?w/SPEC[i].w*(window.devicePixelRatio||1):0}/* สเกลที่ตรงกับพิกเซลจอจริง = ความกว้างหน้าบนจอ ÷ ความกว้าง PDF × dpr */
-function BS(i){var n=NS(i||0)||NS(0)||1.4,s=Math.max(2,Math.min(3.2,n*1.5));CURSC=s;return s}/* พื้นฐานทุกหน้า ≤3 (ประหยัดหน่วยความจำ) · หน้าที่ดูอยู่วาดใหม่สูงสุด 5.2 (เพดานแคนวาส ~14M px) */
-function updQ(){var q=$('qs');if(q)q.textContent='HD '+HI.map(function(x){return(x||0).toFixed(1)}).join('/')+' · dpr '+(window.devicePixelRatio||1)+' · v4'+(RERR?' · '+RERR:'')}
+function BS(i){var n=NS(i||0)||NS(0)||1.4,s=Math.max(2,Math.min(BCAP(),n*2));CURSC=s;return s}
+function BCAP(){return(window.devicePixelRatio||1)>=2.5?3.2:5.2}/* มือถือ dpr สูง: พื้นฐาน ≤3.2 แล้ววาดหน้าที่ดูซ้ำสูงสุด 5.2 · จอคอม: ทุกหน้าสูงสุด 5.2 *//* พื้นฐานทุกหน้า ≤3 (ประหยัดหน่วยความจำ) · หน้าที่ดูอยู่วาดใหม่สูงสุด 5.2 (เพดานแคนวาส ~14M px) */
+function updQ(){var q=$('qs');if(q)q.textContent='HD '+HI.map(function(x){return(x||0).toFixed(1)}).join('/')+' · dpr '+(window.devicePixelRatio||1)+' · v5'+(RERR?' · '+RERR:'')}
 function drawPg(i,s){RQ=RQ.then(function(){var sp=SPEC[i];return DOCS[sp.src].getPage(sp.pi+1)}).then(function(pg){var vp=pg.getViewport({scale:s}),tc=document.createElement('canvas');tc.width=vp.width;tc.height=vp.height;return pg.render({canvasContext:tc.getContext('2d'),viewport:vp}).promise.then(function(){var cv=$('cv'+i);cv.width=tc.width;cv.height=tc.height;cv.getContext('2d').drawImage(tc,0,0);HI[i]=s;updQ()})}).catch(function(e){RERR='hi:'+String(e&&e.message||e).slice(0,50);updQ()});return RQ}
-function hiRender(){clearTimeout(HT);HT=setTimeout(function(){if(!DOCS)return;SPEC.forEach(function(sp,i){var e=$('pg'+i);if(!e)return;var t=Math.min(5.2,Math.max(1.5,NS(i)*1.2));var r=e.getBoundingClientRect(),vis=r.bottom>-100&&r.top<window.innerHeight+100;if(vis&&(HI[i]||2)<t*.95)drawPg(i,t);else if(!vis&&HI[i]>3.25)drawPg(i,BS(i))})},450)}
+function hiRender(){clearTimeout(HT);HT=setTimeout(function(){if(!DOCS)return;SPEC.forEach(function(sp,i){var e=$('pg'+i);if(!e)return;var t=Math.min(5.2,Math.max(1.5,NS(i)*2));var r=e.getBoundingClientRect(),vis=r.bottom>-100&&r.top<window.innerHeight+100;if(vis&&(HI[i]||2)<t*.95)drawPg(i,t);else if(!vis&&HI[i]>BS(i)+.05)drawPg(i,BS(i))})},450)}
 window.addEventListener('scroll',hiRender,{passive:true});window.addEventListener('resize',hiRender);
 function renderBg(){
   if(window.PEA_BG)return window.PEA_BG();
