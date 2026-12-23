@@ -85,7 +85,7 @@ function build(){
 function show(i){CUR=Math.max(0,Math.min(SPEC.length-1,i));var e=$('pg'+CUR);if(e)e.scrollIntoView({block:'start'});var p=$('pn');if(p)p.textContent=(CUR+1)+' / '+SPEC.length}
 window.addEventListener('scroll',function(){if(!$('pn'))return;var best=0,m=1e9;SPEC.forEach(function(s,k){var e=$('pg'+k);if(!e)return;var d=Math.abs(e.getBoundingClientRect().top-70);if(d<m){m=d;best=k}});CUR=best;$('pn').textContent=(CUR+1)+' / '+SPEC.length},{passive:true});
 function bn(){var p=PEND,h='';if(RO)h='👀 View only — waiting for approval'+(p?' (sent by '+esc(p.name)+')':'');else if(p&&AP)h='⏳ Sent for approval by '+esc(p.name||'team')+' ('+esc(p.at)+') — review / edit, then Create PDF';else if(p)h='⏳ Already sent for approval ('+esc(p.at)+'). You can edit and send again.';if(!h&&!AP&&window.DRAFT)h='📝 Saved ('+esc(DRAFT.at)+') — not sent for approval yet';if(h)$('app').insertAdjacentHTML('afterbegin','<div class="msg">'+h+'</div>')}
-function setZ(d){Z=Math.max(.7,Math.min(3.2,Z+d));document.documentElement.style.setProperty('--z',Z);clearTimeout(RZT);RZT=setTimeout(function(){if(RBUSY||!TPL.C||!TPL.D||!window.pdfjsLib)return;if(wantSC()>CURSC*1.15){RBUSY=true;Promise.resolve(renderBg()).catch(function(){}).then(function(){RBUSY=false})}},700)}
+function setZ(d){Z=Math.max(.7,Math.min(3.2,Z+d));document.documentElement.style.setProperty('--z',Z);clearTimeout(RZT);RZT=setTimeout(function(){if(RBUSY||!TPL.C||!TPL.D||!window.pdfjsLib)return;hiRender()},700)}
 function togglePv(){var w=$('wrap'),on=!w.classList.contains('pv');w.classList.toggle('pv',on);[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=on||RO});var b=$('bpv');if(b)b.textContent=on?'✏️ Edit':'👁 Preview';window.scrollTo(0,0)}
 function toolbar(){setBar('<button onclick="show(CUR-1)">◀</button><span id="pn"></span><button onclick="show(CUR+1)">▶</button><button onclick="setZ(-.2)">−</button><button onclick="setZ(.2)">＋</button><button id="bpv" onclick="togglePv()">👁 Preview</button>'+(AP?'<button onclick="vendEdit()">⚙️ Vendor</button><button onclick="doSave(0)">💾 Save</button><button class="p" onclick="doSave(1)" id="bpdf">📄 Create PDF</button>':RO?'':'<button onclick="doSave(3)">💾 Save</button><button class="p" onclick="doSave(2)" id="bpdf">📤 Send for approval</button>'))}
 
@@ -96,8 +96,10 @@ function wantSC(){return Math.max(2,Math.min(4.3,Z*(window.devicePixelRatio||1))
 function SC(){CURSC=wantSC();return CURSC}
 /* ความคมชัดสูงเฉพาะหน้าที่กำลังดู: วาดนอกจอแล้วค่อยสลับ (ไม่กะพริบ) · หน้าอื่นกลับไปสเกล 2 ประหยัดหน่วยความจำมือถือ */
 var DOCS=null,RERR='',HI=[],RQ=Promise.resolve(),HT=0;
-function drawPg(i,s){RQ=RQ.then(function(){var sp=SPEC[i];return DOCS[sp.src].getPage(sp.pi+1)}).then(function(pg){var vp=pg.getViewport({scale:s}),tc=document.createElement('canvas');tc.width=vp.width;tc.height=vp.height;return pg.render({canvasContext:tc.getContext('2d'),viewport:vp}).promise.then(function(){var cv=$('cv'+i);cv.width=tc.width;cv.height=tc.height;cv.getContext('2d').drawImage(tc,0,0);HI[i]=s})}).catch(function(){});return RQ}
-function hiRender(){return;clearTimeout(HT);HT=setTimeout(function(){if(!DOCS)return;var t=Math.max(2,Math.min(4.5,Z*(window.devicePixelRatio||1)));SPEC.forEach(function(sp,i){var e=$('pg'+i);if(!e)return;var r=e.getBoundingClientRect(),vis=r.bottom>-100&&r.top<window.innerHeight+100;if(vis&&(HI[i]||2)<t*.95)drawPg(i,t);else if(!vis&&HI[i]>2.05)drawPg(i,2)})},450)}
+function BS(){var s=Math.max(2,Math.min(3,Z*(window.devicePixelRatio||1)));CURSC=s;return s}/* พื้นฐานทุกหน้า ≤3 (ประหยัดหน่วยความจำ) · หน้าที่ดูอยู่วาดใหม่สูงสุด 5.2 (เพดานแคนวาส ~14M px) */
+function updQ(){var q=$('qs');if(q)q.textContent='HD '+HI.map(function(x){return(x||0).toFixed(1)}).join('/')+' · dpr '+(window.devicePixelRatio||1)+(RERR?' · '+RERR:'')}
+function drawPg(i,s){RQ=RQ.then(function(){var sp=SPEC[i];return DOCS[sp.src].getPage(sp.pi+1)}).then(function(pg){var vp=pg.getViewport({scale:s}),tc=document.createElement('canvas');tc.width=vp.width;tc.height=vp.height;return pg.render({canvasContext:tc.getContext('2d'),viewport:vp}).promise.then(function(){var cv=$('cv'+i);cv.width=tc.width;cv.height=tc.height;cv.getContext('2d').drawImage(tc,0,0);HI[i]=s;updQ()})}).catch(function(e){RERR='hi:'+String(e&&e.message||e).slice(0,50);updQ()});return RQ}
+function hiRender(){clearTimeout(HT);HT=setTimeout(function(){if(!DOCS)return;var t=Math.max(2,Math.min(5.2,Z*(window.devicePixelRatio||1)));SPEC.forEach(function(sp,i){var e=$('pg'+i);if(!e)return;var r=e.getBoundingClientRect(),vis=r.bottom>-100&&r.top<window.innerHeight+100;if(vis&&(HI[i]||2)<t*.95)drawPg(i,t);else if(!vis&&HI[i]>3.05)drawPg(i,BS())})},450)}
 window.addEventListener('scroll',hiRender,{passive:true});
 function renderBg(){
   if(window.PEA_BG)return window.PEA_BG();
@@ -105,8 +107,8 @@ function renderBg(){
   var docs={};DOCS=docs;
   return Promise.all(['C','D'].map(function(k){return pdfjsLib.getDocument({data:TPL[k].slice()}).promise.then(function(d){docs[k]=d})})).then(function(){
     var p=Promise.resolve();
-    SPEC.forEach(function(sp,i){p=p.then(function(){return docs[sp.src].getPage(sp.pi+1)}).then(function(pg){var vp=pg.getViewport({scale:SC()}),cv=$('cv'+i);HI[i]=2;cv.width=vp.width;cv.height=vp.height;return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}).catch(function(e){RERR=String(e&&e.message||e).slice(0,60)})});
-    return p.then(function(){var q=$('qs');if(!q){q=document.createElement('div');q.id='qs';q.style.cssText='position:fixed;left:6px;bottom:4px;font-size:10px;color:#556;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;z-index:9';document.body.appendChild(q)}q.textContent='HD x'+CURSC.toFixed(1)+' · dpr '+(window.devicePixelRatio||1)+(RERR?' · ERR '+RERR:'')})})}
+    SPEC.forEach(function(sp,i){p=p.then(function(){return docs[sp.src].getPage(sp.pi+1)}).then(function(pg){var vp=pg.getViewport({scale:BS()}),cv=$('cv'+i);HI[i]=BS();cv.width=vp.width;cv.height=vp.height;return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}).catch(function(e){RERR=String(e&&e.message||e).slice(0,60)})});
+    return p.then(function(){var q=$('qs');if(!q){q=document.createElement('div');q.id='qs';q.style.cssText='position:fixed;left:6px;bottom:4px;font-size:10px;color:#556;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;z-index:9';document.body.appendChild(q)}updQ()})})}
 
 /* ---------- บันทึก / สร้าง PDF ---------- */
 function buildPdf(){
