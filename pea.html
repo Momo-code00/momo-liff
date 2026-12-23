@@ -15,7 +15,7 @@ button.p{background:#FFB300;color:#222}button:disabled{opacity:.5}
 .card h3{margin:0 0 8px;font-size:16px}.msg{margin:12px;padding:12px;background:#fff3cd;border-radius:10px}
 select,input[type=file]{width:100%;font-size:15px;padding:8px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 #wrap{overflow:auto;padding:8px;-webkit-overflow-scrolling:touch}
-.pg{position:relative;background:#fff;margin:0 auto 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.pg{scroll-margin-top:64px;position:relative;background:#fff;margin:0 auto 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .pg canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .pg .f{position:absolute;border:0;border-bottom:1px solid rgba(0,105,92,.55);background:rgba(255,235,59,.28);font-family:TSN,Sarabun,sans-serif;color:#1034A6;padding:0 2px;margin:0;outline:0;border-radius:2px}
 .pg .f:focus{background:rgba(255,235,59,.6);box-shadow:0 0 0 2px #00695C;z-index:5}
@@ -64,7 +64,7 @@ function hasFields(sp){return sp.t.length+sp.c.length+sp.x.length+sp.v.length>0}
 function build(){
   var h='<div id="wrap">';
   SPEC.forEach(function(sp,i){
-    h+='<div class="pg" id="pg'+i+'" style="display:none;width:calc(var(--z)*'+sp.w+'px);height:calc(var(--z)*'+sp.h+'px)"><canvas id="cv'+i+'"></canvas>';
+    h+='<div class="pg" id="pg'+i+'" style="width:calc(var(--z)*'+sp.w+'px);height:calc(var(--z)*'+sp.h+'px)"><canvas id="cv'+i+'"></canvas>';
     sp.t.forEach(function(t){var w=Math.max(t[2]-t[1],34),fs=(FSO[t[0]]||t[4])*SF;
       h+='<input class="f" data-id="'+t[0]+'" value="'+esc(F[t[0]])+'" style="left:calc(var(--z)*'+t[1]+'px);top:calc(var(--z)*'+(t[3]-t[4]-1.5)+'px);width:calc(var(--z)*'+w+'px);height:calc(var(--z)*'+(t[4]+2)+'px);font-size:calc(var(--z)*'+fs+'px)">'});
     sp.x.forEach(function(c){h+='<input class="f x" data-id="'+c[0]+'" value="'+esc(F[c[0]])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px);font-size:calc(var(--z)*8.5px)">'});
@@ -81,7 +81,8 @@ function build(){
       if(on){var o=document.querySelector('.k[data-id="'+VC[id][0]+'"]');if(o){delete F[VC[id][0]];o.classList.remove('on')}F.c1_t7=VC[id][1];if(inp)inp.value=VC[id][1]}
       else if(inp&&VA.indexOf(inp.value)>=0){delete F.c1_t7;inp.value=''}}});
   show(0)}
-function show(i){CUR=Math.max(0,Math.min(SPEC.length-1,i));SPEC.forEach(function(s,k){$('pg'+k).style.display=k===CUR?'block':'none'});$('pn').textContent=(CUR+1)+' / '+SPEC.length;window.scrollTo(0,0)}
+function show(i){CUR=Math.max(0,Math.min(SPEC.length-1,i));var e=$('pg'+CUR);if(e)e.scrollIntoView({block:'start'});var p=$('pn');if(p)p.textContent=(CUR+1)+' / '+SPEC.length}
+window.addEventListener('scroll',function(){if(!$('pn'))return;var best=0,m=1e9;SPEC.forEach(function(s,k){var e=$('pg'+k);if(!e)return;var d=Math.abs(e.getBoundingClientRect().top-70);if(d<m){m=d;best=k}});CUR=best;$('pn').textContent=(CUR+1)+' / '+SPEC.length},{passive:true});
 function bn(){var p=PEND,h='';if(RO)h='👀 View only — waiting for approval'+(p?' (sent by '+esc(p.name)+')':'');else if(p&&AP)h='⏳ Sent for approval by '+esc(p.name||'team')+' ('+esc(p.at)+') — review / edit, then Create PDF';else if(p)h='⏳ Already sent for approval ('+esc(p.at)+'). You can edit and send again.';if(h)$('app').insertAdjacentHTML('afterbegin','<div class="msg">'+h+'</div>')}
 function setZ(d){Z=Math.max(.7,Math.min(3.2,Z+d));document.documentElement.style.setProperty('--z',Z)}
 function toolbar(){setBar('<button onclick="show(CUR-1)">◀</button><span id="pn"></span><button onclick="show(CUR+1)">▶</button><button onclick="setZ(-.2)">−</button><button onclick="setZ(.2)">＋</button>'+(AP?'<button onclick="vendEdit()">⚙️ Vendor</button><button onclick="doSave(0)">💾 Save</button><button class="p" onclick="doSave(1)" id="bpdf">📄 Create PDF</button>':RO?'':'<button class="p" onclick="doSave(2)" id="bpdf">📤 Send for approval</button>'))}
