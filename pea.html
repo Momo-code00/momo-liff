@@ -47,7 +47,7 @@ function fitText(g,v,x,yb,w,fs,center){var f=fs;g.font=f+'px Sarabun,Loma,sans-s
   g.textAlign=center?'center':'left';g.fillText(v,center?x+w/2:x,yb)}
 function tick(g,cx,cy,r){g.lineWidth=r*.33;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(cx-r*.85,cy+r*.05);g.lineTo(cx-r*.2,cy+r*.75);g.lineTo(cx+r*.95,cy-r*.85);g.stroke()}
 function drawOv(sp,V,S){var cv=document.createElement('canvas');cv.width=Math.round(sp.w*S);cv.height=Math.round(sp.h*S);var g=cv.getContext('2d');g.scale(S,S);g.fillStyle='#1034A6';g.strokeStyle='#1034A6';g.textBaseline='alphabetic';
-  sp.t.forEach(function(t){var v=V[t[0]];if(v)fitText(g,v,t[1]+1.5,t[3]-.27*t[4]-.8,t[2]-t[1]-2,.8*t[4],false)});
+  sp.t.forEach(function(t){var v=V[t[0]];if(v)fitText(g,v,t[1]+1.5,t[3]-.27*t[4]-.8,t[2]-t[1]-2,10.5,false)});
   sp.x.forEach(function(c){var v=V[c[0]];if(v)fitText(g,v,c[1]+1.5,(c[2]+c[4])/2+3.2,c[3]-c[1]-3,10,true)});
   sp.c.forEach(function(c){if(V[c[0]])tick(g,c[1],c[2],4.6)});
   sp.v.forEach(function(c){if(V[c[0]])tick(g,(c[1]+c[3])/2,(c[2]+c[4])/2,5.2)});
@@ -59,7 +59,7 @@ function build(){
   var h='<div id="wrap">';
   SPEC.forEach(function(sp,i){
     h+='<div class="pg" id="pg'+i+'" style="display:none;width:calc(var(--z)*'+sp.w+'px);height:calc(var(--z)*'+sp.h+'px)"><canvas id="cv'+i+'"></canvas>';
-    sp.t.forEach(function(t){var w=Math.max(t[2]-t[1],34),fs=.8*t[4];
+    sp.t.forEach(function(t){var w=Math.max(t[2]-t[1],34),fs=10.5;
       h+='<input class="f" data-id="'+t[0]+'" value="'+esc(F[t[0]])+'" style="left:calc(var(--z)*'+t[1]+'px);top:calc(var(--z)*'+(t[3]-t[4]-1.5)+'px);width:calc(var(--z)*'+w+'px);height:calc(var(--z)*'+(t[4]+2)+'px);font-size:calc(var(--z)*'+fs+'px)">'});
     sp.x.forEach(function(c){h+='<input class="f x" data-id="'+c[0]+'" value="'+esc(F[c[0]])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px);font-size:calc(var(--z)*10px)">'});
     sp.c.forEach(function(c){h+='<div class="k'+(F[c[0]]?' on':'')+'" data-id="'+c[0]+'" style="left:calc(var(--z)*'+(c[1]-6.5)+'px);top:calc(var(--z)*'+(c[2]-6.5)+'px);width:calc(var(--z)*13px);height:calc(var(--z)*13px)"></div>'});
