@@ -128,12 +128,12 @@ function buildPdf(){
     SPEC.forEach(function(sp){p=p.then(function(){return out.copyPages(docs[sp.src],[sp.pi])}).then(function(r){var pg=r[0];out.addPage(pg);if(!hasFields(sp))return;
       var sz=pg.getSize(),cv=drawOv(sp,F,4.17);return out.embedPng(cv.toDataURL('image/png')).then(function(im){pg.drawImage(im,{x:0,y:0,width:sz.width,height:sz.height})})})});
     return p.then(function(){return out.save()})})}
-function doSave(mk){if(BUSY)return;BUSY=true;var b=$('bpdf');b.disabled=true;
+function doSave(mk){if(BUSY)return;BUSY=true;var b=$('bpdf');b.disabled=true;var cb=document.activeElement;if(!cb||cb.tagName!=='BUTTON'||cb.id==='bpdf'&&mk!==1)cb=(mk===1?b:null);var ct=cb?cb.innerHTML:'';if(cb){cb.disabled=true;cb.innerHTML='⏳ Saving…'}function fin(){BUSY=false;b.disabled=false;if(cb&&cb.isConnected){cb.disabled=false;cb.innerHTML=ct}}
   var go=mk===1?buildPdf().then(function(u){return b64(u)}):Promise.resolve('');
-  go.then(function(pdf){return post({api:'peasave',project:PJ,f:F,pdf:pdf,draft:mk===3})}).then(function(r){BUSY=false;b.disabled=false;
+  go.then(function(pdf){return post({api:'peasave',project:PJ,f:F,pdf:pdf,draft:mk===3})}).then(function(r){fin();
     if(!r||r.error){alert('⚠️ '+(r?r.error:'Could not save.'));return}
     if(mk===1&&r.pdf){shareBox(r.pdf)}else alert(mk===2?'✅ Sent to the approver for approval':mk===3?'✅ Saved (not sent for approval yet)':'✅ Saved')})
-   .catch(function(e){BUSY=false;b.disabled=false;alert('⚠️ '+(e&&e.message||'Failed. Please try again.'))})}
+   .catch(function(e){fin();alert('⚠️ '+(e&&e.message||'Failed. Please try again.'))})}
 function vendEdit(){var V=DATA.vend||{n:'',p:''},n=prompt('รหัส Vendor List — กฟน. (MEA)',V.n);if(n===null)return;var q=prompt('รหัส Vendor List — กฟภ. (PEA)',V.p);if(q===null)return;
   post({api:'peatpl',mode:'vend',n:n,p:q}).then(function(r){if(!r||r.error){alert('⚠️ '+(r?r.error:'Could not save.'));return}DATA.vend=r.vend;alert('✅ Saved · กฟน. '+r.vend.n+' · กฟภ. '+r.vend.p)}).catch(function(){alert('⚠️ Could not save.')})}
 var LIFFOK=null;
