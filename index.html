@@ -67,7 +67,7 @@ function render(r){
   }
   $('mode').textContent='Update';$('cancel').textContent='Cancel';
   if(!r.items.length){fail('No open tasks left in this list 🎉');return}
-  (r.groups&&r.groups.length?r.groups:[{p:'',n:r.items.map(function(t,i){return{i:i,t:t}})}]).forEach(function(g,gi){if(g.p){var h=document.createElement('div');h.className='grp';h.textContent=(gi+1)+'. '+g.p+' · '+g.n.length+(g.n.length>1?' items':' item');$('list').appendChild(h)}g.n.forEach(function(x){var l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');c.type='checkbox';c.value=x.i;c.onchange=count;s.textContent=x.t;l.appendChild(c);l.appendChild(s);$('list').appendChild(l)})});  // v120: แยกหัวข้อโครงการ
+  (r.groups&&r.groups.length?r.groups:[{p:'',n:r.items.map(function(t,i){return{i:i,t:t}})}]).forEach(function(g,gi){if(g.p){var h=document.createElement('div');h.className='grp';h.textContent=(gi+1)+'. '+g.p+' · '+g.n.length+(g.n.length>1?' items':' item');$('list').appendChild(h);if(g.m&&/^https?:\/\//.test(g.m)){var ma=document.createElement('a');ma.className='mapbtn';ma.href=g.m;ma.target='_blank';ma.rel='noopener';ma.textContent='📍 Open map';ma.onclick=function(e){try{if(window.liff&&liff.isInClient&&liff.isInClient()){e.preventDefault();liff.openWindow({url:g.m,external:true})}}catch(x){}};$('list').appendChild(ma)}}  /* v382: แผนที่ใต้หัวข้อโครงการ */g.n.forEach(function(x){var l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');c.type='checkbox';c.value=x.i;c.onchange=count;s.textContent=x.t;l.appendChild(c);l.appendChild(s);$('list').appendChild(l)})});  // v120: แยกหัวข้อโครงการ
   count();
 }
 function send(){
