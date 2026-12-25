@@ -470,7 +470,15 @@ function wrSdraw(rows,sites){var h=rows.length>1?'<div class="hint" style="margi
     t.onchange=function(){WRCH=true;wrRenum();if(t.value.replace(/\s+/g,'')&&i===last)more(i)};t.oninput=b.querySelector('.wrsdt').oninput=function(){WRCH=true;wrRenum()};
     [].forEach.call(b.querySelectorAll('.wrty'),function(x){x.onclick=function(){if(WR&&!WR.canEdit)return;var v=wrSget(),k=x.getAttribute('data-ty');if(v[i].ty===k)return;if(String(v[i].det).trim()==='Office')v[i].det='';v[i].sel='';v[i].ot='';v[i].ty=k;wrSdraw(v,sites);WRCH=true}})});
   var ad=$('wrsadd');if(ad)ad.onclick=function(){var v=wrSget(),l=v[v.length-1];if(l&&!l.sel&&!l.ot.replace(/\s+/g,'')){var r=$('wrsg').querySelectorAll('.wrr'),e=r[r.length-1];if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});return}v.push({sel:'',ot:'',ty:l?l.ty:'so',det:''});wrSdraw(v,sites);WRCH=true};
-  [].forEach.call(c.querySelectorAll('.wrx2'),function(b,i){b.onclick=function(){var v=wrSget();v.splice(i,1);wrSdraw(v.length?v:[{sel:'',ot:'',ty:'so',det:''}],sites);WRCH=true}});wrRsync()}
+  [].forEach.call(c.querySelectorAll('.wrx2'),function(b,i){b.onclick=function(){var v=wrSget();v.splice(i,1);wrSdraw(v.length?v:[{sel:'',ot:'',ty:'so',det:''}],sites);WRCH=true}});wrRsync();wrIsync()}
+function wrIget(){var g=$('wrimg');if(g&&g.children.length){var a=[].map.call(g.querySelectorAll('.wrimp'),function(x){return x.value||'-'});return a.every(function(x){return x==='-'})?'':a.join('\n\n')}return $('wrim').value}
+function wrIsync(){var g=$('wrimg'),t=$('wrim');if(!g||!t)return;var nm=wrRnames(),n=nm.length,multi=g.children.length>0,ro=!!(WR&&!WR.canEdit);
+  if(!t._ia){t._ia=1;t.addEventListener('change',function(){t.removeAttribute('data-raw')})}
+  var cur=function(){return [].map.call(g.querySelectorAll('.wrimp'),function(x){return x.value})};
+  if(n>1){var ps=multi?cur():String(t.getAttribute('data-raw')||t.value||'').split(/\n\s*\n/).map(function(x){return x.trim()==='-'?'':x.trim()});if(!multi&&ps.length!==n)ps=nm.map(function(){return ps[0]||''});
+    var h='';nm.forEach(function(s,k){var x=ps[k]||'';h+='<div style="margin-top:6px"><div style="font-weight:700;font-size:13px;color:#1565C0">Project '+(k+1)+' — '+hesc(s)+'</div><select class="wrimp"'+(ro?' disabled':'')+'><option value=""></option>'+WRIM.map(function(o){return '<option'+(o===x?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'});
+    g.innerHTML=h;g.style.display='';t.style.display='none';[].forEach.call(g.querySelectorAll('.wrimp'),function(x){x.onchange=function(){WRCH=true}})}
+  else if(multi){var o=['สูง','กลาง','ต่ำ','ไม่มี'],vs=cur(),b='';for(var k=0;k<o.length&&!b;k++)if(vs.indexOf(o[k])>=0)b=o[k];t.value=b;t.removeAttribute('data-raw');g.innerHTML='';g.style.display='none';t.style.display=''}}
 function wrRnames(){return wrSget().map(function(g){return g.sel&&g.sel!=='__o'?g.sel:g.ot}).filter(function(s){return String(s).replace(/\s+/g,'')})}
 function wrRsync(){var g=$('wrrg'),t=$('wrr');if(!g||!t)return;var nm=wrRnames(),n=nm.length,multi=g.children.length>0,ro=!!(WR&&!WR.canEdit);
   var vals=function(){return [].map.call(g.querySelectorAll('.wrrp'),function(x){return x.value})};
@@ -545,7 +553,7 @@ function wrOpen(i,jc){if(WRI===i&&$('wred')){if(jc!==undefined)wrJump(jc);return
   h+='<div class="wrc" data-k="lv"><h4>ประเภทการลา (อื่นๆ)<small>Other leave type · 其他请假类型</small></h4><input id="wrlo" placeholder="พิมพ์ประเภทการลา เช่น ลาเพื่อ…" value="'+hesc(lvv&&!lvin&&!/^วันหยุด(บริษัท|พิเศษ)/.test(lvv)?lvv:'')+'"></div>';
   var hmsg=/^วันหยุด(บริษัท|พิเศษ)/.test(lvv)?lvv.replace(/^วันหยุด(บริษัท|พิเศษ):?\s*/,''):'';h+='<div class="wrc" data-k="hl"><h4>ข้อความวันหยุด<small>Holiday message · 假日说明</small></h4><textarea id="wrho" rows="3" placeholder="พิมพ์ข้อความที่จะแสดง เช่น วันหยุดพิเศษ เนื่องใน…">'+hesc(hmsg)+'</textarea>'+(r.isAp?'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="wrha" style="width:auto;margin:0"> ใช้กับทุกคน / Apply to everyone</label>':'')+'</div>';/* v241 */
   h+=wrCard(6,'<div id="wrpg"></div>','ไม่มีปัญหา — เว้นว่างทั้งหมด (ระบบใส่ "-" ให้) · ถ้ามี ระบุ เกิดอะไร ที่ไหน เมื่อไร กระทบอะไร และแจ้งใครแล้ว');
-  h+=wrCard(7,'<select id="wrim"><option value=""></option>'+WRIM.map(function(s){return '<option'+(s===w[7]?' selected':'')+'>'+s+'</option>'}).join('')+'</select>','ต่ำ = ไม่กระทบแผน แก้ได้เองในวัน · กลาง = งานช้า 1-3 วัน หรือต้องให้หัวหน้าช่วย · สูง = กระทบกำหนดส่งงาน/COD ค่าใช้จ่ายเพิ่ม ความปลอดภัย หรือลูกค้าร้องเรียน');
+  h+=wrCard(7,'<div id="wrimg" style="display:none"></div><select id="wrim" data-raw="'+hesc(w[7]||'')+'"><option value=""></option>'+WRIM.map(function(s){return '<option'+(s===w[7]?' selected':'')+'>'+s+'</option>'}).join('')+'</select>','ต่ำ = ไม่กระทบแผน แก้ได้เองในวัน · กลาง = งานช้า 1-3 วัน หรือต้องให้หัวหน้าช่วย · สูง = กระทบกำหนดส่งงาน/COD ค่าใช้จ่ายเพิ่ม ความปลอดภัย หรือลูกค้าร้องเรียน');
   h+=wrCard(8,'<div id="wrag"></div>');
   h+=wrCard(9,'<div id="wrl9"></div>','เขียนเป็นข้อ ๆ — กด ➕ เพื่อเพิ่มข้อ');
   h+='</div><div class="f"><button type="button" id="wrec">Close</button><button type="button" id="wrep">👁️ Preview</button>'+(r.isAp?'<button type="button" id="wrof">🏢 Office</button>':'')+(r.canEdit?'<button type="button" class="sv" id="wres">💾 Save</button>':'')+'</div>';
@@ -563,7 +571,7 @@ function wrOpen(i,jc){if(WRI===i&&$('wred')){if(jc!==undefined)wrJump(jc);return
   $('wrep').onclick=wrPrev;
   if(r.canEdit)$('wres').onclick=wrSave;else[].forEach.call(o.querySelectorAll('input,textarea,select,.wradd,.wrx2'),function(e){if(e.id!=='wrxb')e.disabled=true});
   o.querySelector('.b').scrollTop=0;if(jc!==undefined)wrJump(jc)}
-function wrVals(){if(!$('wred'))return null;if(/^L:/.test($('wrst').value)){var sv0=$('wrst').value,lt=sv0==='L:__o'?$('wrlo').value.trim():(sv0==='L:H1'||sv0==='L:H2')?(sv0==='L:H1'?'วันหยุดบริษัท':'วันหยุดพิเศษ')+($('wrho').value.trim()?': '+$('wrho').value.trim().replace(/\s*\n\s*/g,' '):''):sv0.slice(2);return ['','',lt,'ลา / หยุด','','','','']}return [wrSjoin(),wrRget(),wrLcmp('wrl4'),$('wrst').value,wrGcmp('wrpg',WRPB),$('wrim').value,wrGcmp('wrag',WRAC),wrLcmp('wrl9')]}
+function wrVals(){if(!$('wred'))return null;if(/^L:/.test($('wrst').value)){var sv0=$('wrst').value,lt=sv0==='L:__o'?$('wrlo').value.trim():(sv0==='L:H1'||sv0==='L:H2')?(sv0==='L:H1'?'วันหยุดบริษัท':'วันหยุดพิเศษ')+($('wrho').value.trim()?': '+$('wrho').value.trim().replace(/\s*\n\s*/g,' '):''):sv0.slice(2);return ['','',lt,'ลา / หยุด','','','','']}return [wrSjoin(),wrRget(),wrLcmp('wrl4'),$('wrst').value,wrGcmp('wrpg',WRPB),wrIget(),wrGcmp('wrag',WRAC),wrLcmp('wrl9')]}
 function wrSave(){var r=WR;if(!r||WRI<0||!r.canEdit)return;var f=wrVals(),w=r.rows[WRI];if(!f)return;
   var any=f[0]||f[1]||f[2]||f[3]||f[4]||f[6]||f[7];if(any&&f[3]!=='ลา / หยุด'){if(!f[4])f[4]='-';if(!f[6])f[6]='-';if(!f[5])f[5]='ไม่มี'}
   var b=$('wres');b.disabled=true;b.textContent='Saving…';
