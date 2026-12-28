@@ -40,9 +40,12 @@ var API='https://script.google.com/macros/s/AKfycby-mKc61mA8ltIxGrW4AcUjUjvLzAne
 var SF=.655;/* TH Sarabun New บนเว็บกว้างกว่า THSarabunPSK ใน PDF ~1.5 เท่า → ย่อให้เท่า */try{document.fonts.load('11px TSN','ก')}catch(e){}
 var FSO={"c1_t5":11,"c1_t7":11,"c1_t10":11,"c2_t9":11};
 var TS='',SG='',AP=false,RO=false,PEND=null;
+var CATS={},DK={},MERR='';/* v397: หมวด B/C/D/E ใครจองก่อนแก้ได้ · คนอื่นดูอย่างเดียว */
+function catOf(id){var m=/^c(\d)_/.exec(id||'');return m?({1:'C',2:'D',3:'B',4:'E'})[m[1]]||'':''}
+function canEd(c){return AP?!!c:!!(c&&CATS[c]&&CATS[c].st==='mine')}
 var SRC={C:[0,1,2,3],D:[0,1]};
 var SPEC0=SPEC.slice(),PSPEC=SPEC0;/* v396: M = คู่มือทั้งเล่ม (momo_pea_M.pdf) — ภาคผนวก ข/จ เป็นแบบกรอก · หน้าเนื้อหา (p:1) ไม่แสดงบนจอ แต่พิมพ์รวมใน PDF ตามลำดับเล่ม */
-function optTpl(k){return DATA&&DATA.tpl&&DATA.tpl[k]?loadTpl(k).catch(function(){}):Promise.resolve()}
+function optTpl(k){return DATA&&DATA.tpl&&DATA.tpl[k]?loadTpl(k).catch(function(e){MERR=String(e&&e.message||e).slice(0,80)}):Promise.resolve()}
 function ordOf(sp){return sp.o!=null?sp.o:sp.src==='C'?285+sp.pi:sp.src==='D'?325+sp.pi:1e5}
 function arrSpec(){var a=SPEC0.filter(function(sp){return!!TPL[sp.src]}).map(function(sp,i){return[sp,i]}).sort(function(x,y){return ordOf(x[0])-ordOf(y[0])||x[1]-y[1]}).map(function(x){return x[0]});PSPEC=a;SPEC=a.filter(function(sp){return!sp.p})}
 var AT='',PJ='',F={},TPL={},BG=[],CUR=0,Z=1.5,BUSY=false,DATA=null;
@@ -50,9 +53,9 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function post(o){o.at=AT;o.ts=TS;o.sg=SG;return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
 var HBT=null,LPJ='';
-function relLock(){clearInterval(HBT);if(LPJ&&!RO){try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'peahb',project:LPJ,rel:1,at:AT,ts:TS,sg:SG})})}catch(e){}}LPJ=''}
+function relLock(){clearInterval(HBT);if(LPJ&&!AP){try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'peahb',project:LPJ,rel:'all',at:AT,ts:TS,sg:SG})})}catch(e){}}LPJ=''}
 var EDA=Date.now();['input','click','keydown','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,function(){EDA=Date.now()},{passive:true,capture:true})});
-function startHb(){clearInterval(HBT);LPJ=PJ;HBT=setInterval(function(){if(RO||!PJ||Date.now()-EDA>240000)return;post({api:'peahb',project:PJ}).then(function(r){if(r&&r.busy){RO=true;window.LOCK={name:r.by};toolbar();[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=true});alert('🔒 '+(r.by||'Someone')+' has taken over editing. This page is now view only — please reload.')}}).catch(function(){})},60000)}
+function startHb(){clearInterval(HBT);LPJ=PJ;if(AP)return;HBT=setInterval(function(){if(!PJ||Date.now()-EDA>240000)return;post({api:'peahb',project:PJ}).then(function(r){if(!r||!r.cats)return;var lost=Object.keys(CATS).filter(function(c){return CATS[c].st==='mine'&&(!r.cats[c]||r.cats[c].st!=='mine')});CATS=r.cats;updCats();if(lost.length)alert('🔒 Category '+lost.join(', ')+' is no longer yours (inactive too long). It is now view only — claim it again if it is free.')}).catch(function(){})},60000)}
 window.addEventListener('pagehide',function(){relLock()});
 function b64(u){var s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(b){var s=atob(b),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -83,24 +86,36 @@ function build(){
     sp.v.forEach(function(c){h+='<div class="k'+(F[c[0]]?' on':'')+'" data-id="'+c[0]+'" data-g="'+i+'_'+Math.round(c[2])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px)"></div>'});
     h+='</div>'});
   h+='</div>';$('app').innerHTML=h;document.documentElement.style.setProperty('--z',Z);
-  $('wrap').addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.id){if(t.value)F[t.dataset.id]=t.value;else delete F[t.dataset.id]}});
-  $('wrap').addEventListener('click',function(e){var t=e.target;if(!t.classList||!t.classList.contains('k'))return;var id=t.dataset.id,on=!F[id];
-    if(on&&t.dataset.g)[].forEach.call(document.querySelectorAll('.k[data-g="'+t.dataset.g+'"]'),function(o){delete F[o.dataset.id];o.classList.remove('on')});
+  applyRo();$('wrap').addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.id){DK[t.dataset.id]=1;if(t.value)F[t.dataset.id]=t.value;else delete F[t.dataset.id]}});
+  $('wrap').addEventListener('click',function(e){var t=e.target;if(!t.classList||!t.classList.contains('k'))return;var id=t.dataset.id;if(!canEd(catOf(id)))return;DK[id]=1;var on=!F[id];
+    if(on&&t.dataset.g)[].forEach.call(document.querySelectorAll('.k[data-g="'+t.dataset.g+'"]'),function(o){DK[o.dataset.id]=1;delete F[o.dataset.id];o.classList.remove('on')});
     if(on){F[id]='1';t.classList.add('on')}else{delete F[id];t.classList.remove('on')}
     var V=(window.DATA&&DATA.vend)||{n:'ASP00353',p:'P00530'},VC={c1_k1:['c1_k2',V.n,'c1_t7'],c1_k2:['c1_k1',V.p,'c1_t7'],c3_k1:['c3_k2',V.n,'c3_t7'],c3_k2:['c3_k1',V.p,'c3_t7']};/* Vendor List: กฟน./กฟภ. (ผู้อนุมัติแก้รหัสได้) */
-    if(VC[id]){var tid=VC[id][2],inp=document.querySelector('.f[data-id="'+tid+'"]'),VA=[V.n,V.p];
+    if(VC[id]){var tid=VC[id][2];DK[tid]=1;DK[VC[id][0]]=1;var inp=document.querySelector('.f[data-id="'+tid+'"]'),VA=[V.n,V.p];
       if(on){var o=document.querySelector('.k[data-id="'+VC[id][0]+'"]');if(o){delete F[VC[id][0]];o.classList.remove('on')}F[tid]=VC[id][1];if(inp)inp.value=VC[id][1]}
       else if(inp&&VA.indexOf(inp.value)>=0){delete F[tid];inp.value=''}}});
   show(0)}
 function show(i){CUR=Math.max(0,Math.min(SPEC.length-1,i));var e=$('pg'+CUR);if(e)e.scrollIntoView({block:'start'});var p=$('pn');if(p)p.textContent=(CUR+1)+' / '+SPEC.length}
 window.addEventListener('scroll',function(){if(!$('pn'))return;var best=0,m=1e9;SPEC.forEach(function(s,k){var e=$('pg'+k);if(!e)return;var d=Math.abs(e.getBoundingClientRect().top-70);if(d<m){m=d;best=k}});CUR=best;$('pn').textContent=(CUR+1)+' / '+SPEC.length},{passive:true});
-function bn(){var p=PEND,h='';if(RO)h=window.LOCK?'🔒 In use — '+esc(LOCK.name||'someone')+' is editing this form right now. View only — reload this page after they finish.':'👀 View only — waiting for approval'+(p?' (sent by '+esc(p.name)+')':'');else if(p&&AP)h='⏳ Sent for approval by '+esc(p.name||'team')+' ('+esc(p.at)+') — review / edit, then Create PDF';else if(p)h='⏳ Already sent for approval ('+esc(p.at)+'). You can edit and send again.';if(!h&&window.DRAFT)h='📝 Shared draft saved'+(DRAFT.name?' by '+esc(DRAFT.name):'')+' ('+esc(DRAFT.at)+') — not sent for approval yet';if(window.LKI)h='🔒 In use — '+esc(LKI.name||'someone')+' is editing this form right now. You can still view and edit as approver.'+(h?'<br>'+h:'');if(h)$('app').insertAdjacentHTML('afterbegin','<div class="msg">'+h+'</div>')}
+function bn(){var p=PEND,h='';if(p&&AP)h='⏳ Sent for approval by '+esc(p.name||'team')+' ('+esc(p.at)+') — review / edit, then Create PDF';else if(p)h='⏳ Already sent for approval ('+esc(p.at)+'). You can edit and send again.';if(!h&&window.DRAFT)h='📝 Shared draft saved'+(DRAFT.name?' by '+esc(DRAFT.name):'')+' ('+esc(DRAFT.at)+') — not sent for approval yet';if(!AP)h='✋ Tap a category (B · C · D · E) in the top bar to claim it. You can edit only the categories you claimed — the others are view only.'+(h?'<br>'+h:'');if(DATA&&DATA.tpl&&!DATA.tpl.M&&AP)h+=(h?'<br>':'')+'⚠️ Guide book (momo_pea_M.pdf) was not found on the server — Appendix B/E forms and the book pages are not shown.';if(DATA&&DATA.tpl&&DATA.tpl.M&&!TPL.M)h+=(h?'<br>':'')+'⚠️ Guide book could not be loaded'+(MERR?' ('+esc(MERR)+')':'')+' — Appendix B/E forms and the book pages are not shown. Please reload.';if(h)$('app').insertAdjacentHTML('afterbegin','<div class="msg">'+h+'</div>')}
 function updZ(){var e=$('zp');if(e)e.textContent=Math.round(Z/1.5*100)+'%'}
 function setZa(z){Z=Math.max(.4,Math.min(3.2,z));document.documentElement.style.setProperty('--z',Z);updZ();clearTimeout(RZT);RZT=setTimeout(function(){if(RBUSY||!TPL.C||!TPL.D||!window.pdfjsLib)return;hiRender()},700)}
 function setZ(d){setZa(Z+d)}
 function fitZ(){var w=0;SPEC.forEach(function(sp){if(sp.w>w)w=sp.w});setZa((document.documentElement.clientWidth-28)/w)}/* 100% = 1.5x (default) · Fit = page width fits the screen */
-function togglePv(){var w=$('wrap'),on=!w.classList.contains('pv');w.classList.toggle('pv',on);[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=on||RO});var b=$('bpv');if(b)b.textContent=on?'✏️ Edit':'👁 Preview';window.scrollTo(0,0)}
-function toolbar(){setBar('<button onclick="setZ(-.15)">−</button><span id="zp">100%</span><button onclick="setZ(.15)">＋</button><button onclick="setZa(1.5)">100%</button><button onclick="fitZ()">Fit</button><button id="bpv" onclick="togglePv()">👁 Preview</button>'+(RO?'':AP?'<button onclick="vendEdit()">⚙️ Vendor</button><button onclick="doSave(0)">💾 Save</button><button class="p" onclick="doSave(1)" id="bpdf">📄 Create PDF</button>':'<button onclick="doSave(3)">💾 Save</button><button class="p" onclick="doSave(2)" id="bpdf">📤 Send for approval</button>'))}
+function togglePv(){var w=$('wrap'),on=!w.classList.contains('pv');w.classList.toggle('pv',on);[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=on||!canEd(catOf(e.dataset.id))});var b=$('bpv');if(b)b.textContent=on?'✏️ Edit':'👁 Preview';window.scrollTo(0,0)}
+var CN={B:'B·Survey',C:'C·Install',D:'D·Test',E:'E·Maint.'};
+function catBar(){return['B','C','D','E'].map(function(c){var s=CATS[c]||{st:'free'};
+ if(s.st==='mine'&&!AP)return'<button class="p" onclick="relCat(\''+c+'\')" title="Tap to release">'+CN[c]+' ✅</button>';
+ if(s.st==='busy')return'<button disabled style="opacity:.75" title="'+esc(s.name||'')+'">'+CN[c]+' 🔒 '+esc((s.name||'').slice(0,10))+'</button>';
+ if(AP)return'<button disabled style="opacity:.75">'+CN[c]+' ✏️</button>';
+ return'<button onclick="claimCat(\''+c+'\')">'+CN[c]+' ✋ Claim</button>'}).join('')}
+function updCats(){var e=$('cbar');if(e)e.innerHTML=catBar();applyRo()}
+function applyRo(){var w=$('wrap'),pv=w&&w.classList.contains('pv');[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=pv||!canEd(catOf(e.dataset.id))});[].forEach.call(document.querySelectorAll('#wrap .k'),function(e){e.classList.toggle('lk',!canEd(catOf(e.dataset.id)))})}
+function claimCat(c){post({api:'peahb',project:PJ,claim:c}).then(function(r){if(!r||r.error){alert('⚠️ '+(r?r.error:'Could not claim.'));return}CATS=r.cats||CATS;updCats();if(r.busy){alert('🔒 '+(r.by||'Someone')+' already claimed category '+c+'. It is view only for you.');return}syncOthers(c);startHb()}).catch(function(){alert('⚠️ Could not claim. Please try again.')})}
+function relCat(c){if(!confirm('Release category '+c+'? Save first (💾) — then others can edit it.'))return;post({api:'peahb',project:PJ,rel:c}).then(function(r){if(r&&r.cats){CATS=r.cats;updCats()}}).catch(function(){})}
+function refreshInputs(){[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){if(document.activeElement!==e)e.value=F[e.dataset.id]||''});[].forEach.call(document.querySelectorAll('#wrap .k'),function(e){e.classList.toggle('on',!!F[e.dataset.id])})}
+function syncOthers(fc){if(!PJ)return Promise.resolve();return post({api:'peao',project:PJ}).then(function(r){if(!r||r.error)return;if(r.cats){CATS=r.cats;updCats()}var nf=Object.assign({},r.auto||{},r.f||{}),mine=function(c){return CATS[c]&&CATS[c].st==='mine'&&c!==fc};Object.keys(F).forEach(function(k){var c=catOf(k);if(c&&!DK[k]&&!mine(c)&&!(k in nf))delete F[k]});Object.keys(nf).forEach(function(k){var c=catOf(k);if(c&&!DK[k]&&!mine(c))F[k]=nf[k]});refreshInputs()}).catch(function(){})}
+function toolbar(){setBar('<button onclick="setZ(-.15)">−</button><span id="zp">100%</span><button onclick="setZ(.15)">＋</button><button onclick="setZa(1.5)">100%</button><button onclick="fitZ()">Fit</button><button id="bpv" onclick="togglePv()">👁 Preview</button><button onclick="syncOthers()" title="Refresh other people\'s entries">🔄</button><span id="cbar">'+catBar()+'</span>'+(AP?'<button onclick="vendEdit()">⚙️ Vendor</button><button onclick="doSave(0)">💾 Save</button><button class="p" onclick="doSave(1)" id="bpdf">📄 Create PDF</button>':'<button onclick="doSave(3)">💾 Save</button><button class="p" onclick="doSave(2)" id="bpdf">📤 Send for approval</button>'))}
 
 /* ---------- โหลดแบบฟอร์มต้นฉบับ (PDF) แล้ววาดเป็นพื้นหลัง ---------- */
 function loadTpl(k){if(TPL[k])return Promise.resolve();return post({api:'peatpl',mode:'get',k:k}).then(function(r){if(!r||r.error)throw new Error(r?r.error:'load');TPL[k]=unb64(r.b64)})}
@@ -134,8 +149,8 @@ function buildPdf(){
       var sz=pg.getSize(),cv=drawOv(sp,F,4.17);return out.embedPng(cv.toDataURL('image/png')).then(function(im){pg.drawImage(im,{x:0,y:0,width:sz.width,height:sz.height})})})});
     return p.then(function(){return out.save()})})}
 function doSave(mk){if(BUSY)return;BUSY=true;var b=$('bpdf');b.disabled=true;var cb=document.activeElement;if(!cb||cb.tagName!=='BUTTON'||cb.id==='bpdf'&&mk!==1)cb=(mk===1?b:null);var ct=cb?cb.innerHTML:'';if(cb){cb.disabled=true;cb.innerHTML='⏳ Saving…'}function fin(){BUSY=false;b.disabled=false;if(cb&&cb.isConnected){cb.disabled=false;cb.innerHTML=ct}}
-  var go=mk===1?buildPdf().then(function(u){return b64(u)}):Promise.resolve('');
-  go.then(function(pdf){return post({api:'peasave',project:PJ,f:F,pdf:pdf,draft:mk===3})}).then(function(r){fin();
+  var go=mk===1?syncOthers().then(function(){return buildPdf()}).then(function(u){return b64(u)}):Promise.resolve('');
+  go.then(function(pdf){return post({api:'peasave',project:PJ,f:F,pdf:pdf,draft:mk===3})}).then(function(r){fin();if(r&&!r.error)DK={};
     if(!r||r.error){alert('⚠️ '+(r?r.error:'Could not save.'));return}
     if(mk===1&&r.pdf){shareBox(r.pdf)}else alert(mk===2?'✅ Sent to the approver for approval':mk===3?'✅ Saved (not sent for approval yet)':'✅ Saved')})
    .catch(function(e){fin();alert('⚠️ '+(e&&e.message||'Failed. Please try again.'))})}
@@ -165,7 +180,7 @@ function fillPj(){var au=$('pau').value,q=($('psq').value||'').toLowerCase(),cur
 function pickScreen(){
   var h='<div class="card"><h3>Choose a project</h3><div style="display:flex;gap:8px;margin-bottom:8px"><select id="pau" onchange="fillPj()" style="flex:0 0 38%"><option value="">All (PEA + MEA)</option><option value="PEA">PEA · กฟภ.</option><option value="MEA">MEA · กฟน.</option></select><input id="psq" type="search" placeholder="Search project…" oninput="fillPj()" style="flex:1"></div><select id="pj"></select><button class="p" onclick="openPj()">Open form</button> '+(AP?'<button onclick="uploadScreen(DATA.tpl)">Replace original forms</button>':'')+'</div>';$('app').innerHTML=h;fillPj()}
 function openPj(){relLock();PJ=$('pj').value;if(!PJ)return;msg('Loading…');post({api:'peao',project:PJ}).then(function(r){if(!r||r.error){msg(esc(r?r.error:'Could not load.'));return}
-  F=Object.assign({},r.auto||{},r.f||{});RO=!!r.ro;PEND=r.pend;window.DRAFT=r.draft||null;window.LOCK=r.lock||null;window.LKI=r.lki||null;return Promise.all([loadTpl('C'),loadTpl('D'),optTpl('M')]).then(function(){arrSpec();toolbar();build();if(!RO)startHb();else if(window.LOCK)setTimeout(function(){alert('🔒 '+(LOCK.name||'Someone')+' is using this form right now. View only — you can read it but not edit.')},500);if(RO){$('wrap').classList.add('ro');[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=true})}$('app').insertAdjacentHTML('afterbegin','<div class="msg" id="ld">Preparing the form…</div>');return renderBg()}).then(function(){var l=$('ld');if(l)l.remove();bn();show(0)})})
+  F=Object.assign({},r.auto||{},r.f||{});RO=false;DK={};CATS=r.cats||{};MERR='';PEND=r.pend;window.DRAFT=r.draft||null;window.LOCK=null;window.LKI=null;return Promise.all([loadTpl('C'),loadTpl('D'),optTpl('M')]).then(function(){arrSpec();toolbar();build();startHb();applyRo();$('app').insertAdjacentHTML('afterbegin','<div class="msg" id="ld">Preparing the form…</div>');return renderBg()}).then(function(){var l=$('ld');if(l)l.remove();bn();show(0)})})
   .catch(function(e){msg('⚠️ '+esc(e&&e.message||'Could not load the forms.'))})}
 function start2(){setBar();msg('Loading…');post({api:'peao'}).then(function(r){if(!r||r.error){msg(esc(r?r.error:'Could not load.'));return}DATA=r;AP=!!r.isAp;
   if(!r.tpl.C||!r.tpl.D){if(AP)uploadScreen(r.tpl);else msg('The original forms are not ready yet. Please ask the approver.');return}pickScreen();if(PJ&&r.projects.indexOf(PJ)>=0)openPj()}).catch(function(){msg('Could not load. Please close and open again.')})}
