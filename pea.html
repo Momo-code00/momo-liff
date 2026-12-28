@@ -17,7 +17,7 @@ select,input[type=file]{width:100%;font-size:15px;padding:8px;margin:6px 0;borde
 #wrap{overflow:auto;padding:8px;-webkit-overflow-scrolling:touch}
 .pg{scroll-margin-top:64px;position:relative;background:#fff;margin:0 auto 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .pg canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.pg .f{position:absolute;border:0;border-bottom:1px solid rgba(0,105,92,.55);background:rgba(255,235,59,.28);font-family:TSN,Sarabun,sans-serif;color:#1034A6;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased;font-kerning:none;padding:0 2px;margin:0;outline:0;border-radius:2px}
+.pg .f{position:absolute;border:0;border-bottom:1px solid rgba(0,105,92,.55);background:rgba(255,235,59,.28);font-family:TSN,Sarabun,sans-serif;color:#1034A6;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased;font-kerning:none;padding:0 calc(var(--z)*.5px) 0 calc(var(--z)*1.5px);margin:0;outline:0;border-radius:2px}
 .pg .f:focus{background:rgba(255,235,59,.6);box-shadow:0 0 0 2px #00695C;z-index:5}
 .pg .x{text-align:center}
 .pg .k{position:absolute;background:rgba(255,235,59,.28);border:1px solid rgba(0,105,92,.55);border-radius:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -65,6 +65,10 @@ function setBar(h){var b=$('bar');b.innerHTML='<b id="ttl">📑 PEA/MEA Forms</b
 /* ---------- วาดตัวอักษร/เครื่องหมายถูกทับแบบฟอร์ม (ใช้ทั้งตอนสร้าง PDF) ---------- */
 function fitText(g,v,x,yb,w,fs,center){var f=fs;g.font=f+'px TSN,Sarabun,Loma,sans-serif';while(f>6.5&&g.measureText(v).width>w){f-=.25;g.font=f+'px TSN,Sarabun,Loma,sans-serif'}
   g.textAlign=center?'center':'left';g.fillText(v,center?x+w/2:x,yb)}
+/* v403: ตัวอักษรบนจอย่อให้พอดีช่องเหมือนใน PDF (สูตรเดียวกับ fitText: ย่อทีละ .25 ถึง 6.5) */
+var FC=document.createElement('canvas').getContext('2d');
+function fitIn(e){var fs=parseFloat(e.dataset.fs),w=parseFloat(e.dataset.w);if(!fs||!w)return;var v=e.value,f=fs;if(v){FC.font=f+'px TSN,Sarabun,Loma,sans-serif';while(f>6.5&&FC.measureText(v).width>w){f-=.25;FC.font=f+'px TSN,Sarabun,Loma,sans-serif'}}e.style.fontSize='calc(var(--z)*'+f+'px)'}
+function fitAll(){[].forEach.call(document.querySelectorAll('#wrap .f'),fitIn);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){[].forEach.call(document.querySelectorAll('#wrap .f'),fitIn)})}
 function tick(g,cx,cy,r){g.lineWidth=r*.33;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(cx-r*.85,cy+r*.05);g.lineTo(cx-r*.2,cy+r*.75);g.lineTo(cx+r*.95,cy-r*.85);g.stroke()}
 function drawOv(sp,V,S){var cv=document.createElement('canvas');cv.width=Math.round(sp.w*S);cv.height=Math.round(sp.h*S);var g=cv.getContext('2d');g.scale(S,S);g.fillStyle='#1034A6';g.strokeStyle='#1034A6';g.textBaseline='alphabetic';
   sp.t.forEach(function(t){var v=V[t[0]];if(v)fitText(g,v,t[1]+1.5,t[3]-.27*t[4]-.8,t[2]-t[1]-2,(FSO[t[0]]||t[4])*SF,false)});
@@ -79,15 +83,15 @@ function build(){
   var h='<div id="wrap">';
   SPEC.forEach(function(sp,i){
     h+='<div class="pg" id="pg'+i+'" style="width:calc(var(--z)*'+sp.w+'px);height:calc(var(--z)*'+sp.h+'px)"><canvas id="cv'+i+'"></canvas>';
-    sp.t.forEach(function(t){var w=Math.max(t[2]-t[1],t[5]||34),fs=(FSO[t[0]]||t[4])*SF;
-      h+='<input class="f" data-id="'+t[0]+'" value="'+esc(F[t[0]])+'" style="left:calc(var(--z)*'+t[1]+'px);top:calc(var(--z)*'+(t[3]-t[4]-1.5)+'px);width:calc(var(--z)*'+w+'px);height:calc(var(--z)*'+(t[4]+2)+'px);font-size:calc(var(--z)*'+fs+'px)">'});
-    sp.x.forEach(function(c){h+='<input class="f x" data-id="'+c[0]+'" value="'+esc(F[c[0]])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px);font-size:calc(var(--z)*8.5px)">'});
+    sp.t.forEach(function(t){var w=Math.max(t[2]-t[1],t[5]||14),fs=(FSO[t[0]]||t[4])*SF;
+      h+='<input class="f" data-fs="'+fs+'" data-w="'+(t[2]-t[1]-2)+'" data-id="'+t[0]+'" value="'+esc(F[t[0]])+'" style="left:calc(var(--z)*'+t[1]+'px);top:calc(var(--z)*'+(t[3]-t[4]-1.5)+'px);width:calc(var(--z)*'+w+'px);height:calc(var(--z)*'+(t[4]+2)+'px);font-size:calc(var(--z)*'+fs+'px)">'});
+    sp.x.forEach(function(c){h+='<input class="f x" data-fs="8.5" data-w="'+(c[3]-c[1]-3)+'" data-id="'+c[0]+'" value="'+esc(F[c[0]])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px);font-size:calc(var(--z)*8.5px)">'});
     sp.c.forEach(function(c){h+='<div class="k'+(F[c[0]]?' on':'')+'" data-id="'+c[0]+'" style="left:calc(var(--z)*'+(c[1]-6.5)+'px);top:calc(var(--z)*'+(c[2]-6.5)+'px);width:calc(var(--z)*13px);height:calc(var(--z)*13px)"></div>'});
     (sp.g||[]).forEach(function(c){h+='<div class="ph" data-id="'+c[0]+'" style="position:absolute;overflow:hidden;box-sizing:border-box;border:1px dashed #00695C;background:rgba(255,249,196,.45);display:flex;align-items:center;justify-content:center;text-align:center;color:#00695C;font-size:calc(var(--z)*9px);left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px)"></div>'});
     sp.v.forEach(function(c){h+='<div class="k'+(F[c[0]]?' on':'')+'" data-id="'+c[0]+'" data-g="'+i+'_'+Math.round(c[2])+'" style="left:calc(var(--z)*'+(c[1]+1)+'px);top:calc(var(--z)*'+(c[2]+1)+'px);width:calc(var(--z)*'+(c[3]-c[1]-2)+'px);height:calc(var(--z)*'+(c[4]-c[2]-2)+'px)"></div>'});
     h+='</div>'});
   h+='</div>';(document.getElementById('cbody')||$('app')).innerHTML=h;document.documentElement.style.setProperty('--z',Z);
-  applyRo();phPaintAll();$('wrap').addEventListener('click',phClick);$('wrap').addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.id){DK[t.dataset.id]=1;if(t.value)F[t.dataset.id]=t.value;else delete F[t.dataset.id]}});
+  applyRo();phPaintAll();fitAll();$('wrap').addEventListener('click',phClick);$('wrap').addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.id){DK[t.dataset.id]=1;if(t.value)F[t.dataset.id]=t.value;else delete F[t.dataset.id];fitIn(t)}});
   $('wrap').addEventListener('click',function(e){var t=e.target;if(!t.classList||!t.classList.contains('k'))return;var id=t.dataset.id;if(!canEd(catOf(id)))return;DK[id]=1;var on=!F[id];
     if(on&&t.dataset.g)[].forEach.call(document.querySelectorAll('.k[data-g="'+t.dataset.g+'"]'),function(o){DK[o.dataset.id]=1;delete F[o.dataset.id];o.classList.remove('on')});
     if(on){F[id]='1';t.classList.add('on')}else{delete F[id];t.classList.remove('on')}
@@ -204,7 +208,7 @@ function updCats(){if($('cpop')){popBar();applyRo();if(CURCAT==='A')attView();ph
 function applyRo(){var w=$('wrap'),pv=w&&w.classList.contains('pv');[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){e.readOnly=pv||!canEd(catOf(e.dataset.id))});[].forEach.call(document.querySelectorAll('#wrap .k'),function(e){e.classList.toggle('lk',!canEd(catOf(e.dataset.id)))})}
 function claimCat(c){post({api:'peahb',project:PJ,claim:c}).then(function(r){if(!r||r.error){alert('⚠️ '+(r?r.error:'Could not claim.'));return}CATS=r.cats||CATS;updCats();if(r.busy){alert('🔒 '+(r.by||'Someone')+' already claimed category '+c+'. It is view only for you.');return}syncOthers(c);startHb()}).catch(function(){alert('⚠️ Could not claim. Please try again.')})}
 function relCat(c){if(!confirm('Release category '+c+'? Save first (💾) — then others can edit it.'))return;post({api:'peahb',project:PJ,rel:c}).then(function(r){if(r&&r.cats){CATS=r.cats;updCats()}}).catch(function(){})}
-function refreshInputs(){[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){if(document.activeElement!==e)e.value=F[e.dataset.id]||''});[].forEach.call(document.querySelectorAll('#wrap .k'),function(e){e.classList.toggle('on',!!F[e.dataset.id])})}
+function refreshInputs(){[].forEach.call(document.querySelectorAll('#wrap .f'),function(e){if(document.activeElement!==e){e.value=F[e.dataset.id]||'';fitIn(e)}});[].forEach.call(document.querySelectorAll('#wrap .k'),function(e){e.classList.toggle('on',!!F[e.dataset.id])})}
 function syncOthers(fc){if(!PJ)return Promise.resolve();return post({api:'peao',project:PJ}).then(function(r){if(!r||r.error)return;ATI=r.att||ATI;if(r.cats){CATS=r.cats;updCats()}var nf=Object.assign({},r.auto||{},r.f||{}),mine=function(c){return CATS[c]&&CATS[c].st==='mine'&&c!==fc};Object.keys(F).forEach(function(k){var c=catOf(k);if(c&&!DK[k]&&!mine(c)&&!(k in nf))delete F[k]});Object.keys(nf).forEach(function(k){var c=catOf(k);if(c&&!DK[k]&&!mine(c))F[k]=nf[k]});if($('cpop')&&CURCAT==='B'){PHL=0;phFetch().then(phPaintAll)}refreshInputs()}).catch(function(){})}
 function toolbar(){setBar('<button onclick="syncOthers()" title="Refresh other people\'s entries">🔄</button>'+(AP?'<button onclick="vendEdit()">⚙️ Vendor</button><button onclick="doSave(0)">💾 Save</button><button class="p" onclick="doSave(1)" id="bpdf">📄 Create PDF</button>':'<button onclick="doSave(3)">💾 Save</button><button class="p" onclick="doSave(2)" id="bpdf">📤 Send for approval</button>'))}
 
