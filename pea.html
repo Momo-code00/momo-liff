@@ -174,11 +174,11 @@ function phEdit(id){var c=null;SPEC.forEach(function(sp){(sp.g||[]).forEach(func
   cv.onpointerdown=function(ev){if(ED.saving)return;ev.preventDefault();var p=pos(ev);ED.pt[ev.pointerId]=p;try{cv.setPointerCapture(ev.pointerId)}catch(e){}
     if(Object.keys(ED.pt).length>=2){ED.drag=null;if(ED.cur){var ix=ED.sh.indexOf(ED.cur);if(ix>=0)ED.sh.splice(ix,1);ED.hist.pop();ED.cur=null}var g=dist2();ED.g={d:g.d,s:ED.s,mx:g.mx,my:g.my,ox:ED.ox,oy:ED.oy};phDraw();return}
     if(ED.tool==='move'){ED.g={x:p[0],y:p[1],ox:ED.ox,oy:ED.oy};return}
-    if(ED.tool==='sel'){var rt=ratio(),sh0=ED.sel!=null?ED.sh[ED.sel]:null,i,h;
+    if(ED.tool!=='move'){var rt=ratio(),sh0=ED.sel!=null?ED.sh[ED.sel]:null,i,h;
       if(sh0){var hl=phHandles(sh0,9*rt);for(i=0;i<hl.length;i++){h=hl[i];if(Math.hypot(p[0]-h.x,p[1]-h.y)<24*rt){if(/^e\d/.test(h.k)){phSnap();var ei=+h.k.slice(1);sh0.p.splice(ei+1,0,[h.x,h.y]);ED.drag={k:'v'+(ei+1),st:JSON.parse(JSON.stringify(sh0)),p0:p,hx:h.x,hy:h.y,sn:1};phDraw();return}ED.drag={k:h.k,st:JSON.parse(JSON.stringify(sh0)),p0:p,hx:h.x,hy:h.y,sn:0};return}}}
       var hit=-1;if(sh0&&phHit(sh0,p[0],p[1],14*rt,true))hit=ED.sel;else for(i=ED.sh.length-1;i>=0;i--)if(phHit(ED.sh[i],p[0],p[1],14*rt,false)){hit=i;break}
       if(hit<0)for(i=ED.sh.length-1;i>=0;i--)if(phHit(ED.sh[i],p[0],p[1],14*rt,true)){hit=i;break}
-      if(hit>=0){ED.sel=hit;ED.drag={k:'m',st:JSON.parse(JSON.stringify(ED.sh[hit])),p0:p,sn:0}}else ED.sel=null;phSelUI();phDraw();return}
+      if(hit>=0){ED.sel=hit;ED.drag={k:'m',st:JSON.parse(JSON.stringify(ED.sh[hit])),p0:p,sn:0};phSelUI();phDraw();return}ED.sel=null;phSelUI();if(ED.tool==='sel'){phDraw();return}}
     if(ED.tool==='text'){var tx=prompt('Text');if(tx){phSnap();ED.sh.push({t:'text',x:p[0],y:p[1],s:tx,c:ED.col,z:Math.round(W/22*(ED.lw/(W/260))),r:0});ED.sel=ED.sh.length-1;ED.tool='sel';phTools();phSelUI();phDraw()}return}
     phSnap();ED.cur=ED.tool==='pen'?{t:'pen',p:[p],c:ED.col,w:ED.lw}:{t:ED.tool,x0:p[0],y0:p[1],x1:p[0],y1:p[1],c:ED.col,w:ED.lw};ED.sh.push(ED.cur);phDraw()};
   cv.onpointermove=function(ev){if(!ED.pt[ev.pointerId])return;ev.preventDefault();var p=pos(ev);ED.pt[ev.pointerId]=p;
